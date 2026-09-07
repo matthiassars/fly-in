@@ -1,0 +1,7 @@
+__pycache__/
+venv/
+.mypy_cache/
+media/
+
+maps/
+*.pdf

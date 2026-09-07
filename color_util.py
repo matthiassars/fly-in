@@ -1,0 +1,28 @@
+from typing import Optional
+
+import webcolors
+
+
+def resolve_color(name: Optional[str]) -> list[str]:
+    try:
+        if not name:
+            return ["#ffffff"]
+        if name == "rainbow":
+            return [
+                "#ff0000",
+                "#ff7f00",
+                "#ffff00",
+                "#00ff00",
+                "#0000ff",
+                "#8800ff",
+            ]
+        return [webcolors.name_to_hex(name)]
+    except ValueError:
+        return ["#ffffff"]
+
+
+def is_dark(color: list[str]) -> bool:
+    if len(color) == 1:
+        r, g, b = (int(color[0][i:i+2], 16) for i in (1, 3, 5))
+        return r + g + b <= 381
+    return True
