@@ -14,17 +14,19 @@ class FlyInAnimation(manim.Scene):
             mobj
             for name, h in self.my_map.hubs.items()
             for mobj in (
-                manim.Square(side_length=.75, fill_opacity=1)
+                manim.Square(side_length=0.8, fill_opacity=1)
                 .set_fill(h.color)
                 .set_sheen_direction(manim.DOWN)
                 .set_stroke(h.color)
                 .shift(manim.RIGHT * h.x + manim.UP * h.y),
-                manim.Paragraph(
+                manim.Text(
                     name.replace("_", "_\n"),
-                    font_size=6,
-                    alignment="center",
+                    font_size=36,
+                    font="Monospace",
+                    weight=manim.BOLD,
                 )
-                .shift(manim.RIGHT * h.x + manim.UP * h.y + manim.DOWN * 0.15)
+                .scale(0.24)
+                .shift(manim.RIGHT * h.x + manim.UP * h.y)
                 .set_color(
                     "#ffffff" if color_util.is_dark(h.color) else "#000000"
                 ),
