@@ -14,7 +14,7 @@ class FlyInAnimation(manim.Scene):
             mobj
             for name, h in self.my_map.hubs.items()
             for mobj in (
-                manim.Square(side_length=0.8, fill_opacity=1)
+                manim.Square(side_length=0.75, fill_opacity=1)
                 .set_fill(h.color)
                 .set_sheen_direction(manim.DOWN)
                 .set_stroke(h.color)
@@ -25,7 +25,7 @@ class FlyInAnimation(manim.Scene):
                     font="Monospace",
                     weight=manim.BOLD,
                 )
-                .scale(0.24)
+                .scale(0.2)
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
                 .set_color(
                     "#ffffff" if color_util.is_dark(h.color) else "#000000"
