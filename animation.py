@@ -21,9 +21,8 @@ class FlyInAnimation(manim.Scene):
         for h in self.my_map.hubs:
             map_obj += (
                 manim.Square(side_length=0.75, fill_opacity=1)
-                .set_fill(h.color)
                 .set_sheen_direction(manim.DOWN)
-                .set_stroke(h.color)
+                .set_color(h.color)
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
             )
             map_obj += (
