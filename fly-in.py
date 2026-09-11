@@ -90,8 +90,8 @@ if __name__ == "__main__":
 
         with manim.tempconfig(
             {
-                "verbosity": "ERROR",
-                "progress_bar": "none",
+                # "verbosity": "ERROR",
+                # "progress_bar": "none",
                 "frame_width": frame_width,
                 "frame_height": frame_height,
                 "pixel_width": pixel_width,

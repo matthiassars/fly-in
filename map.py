@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from enum import Enum
 from typing import Optional
+from itertools import count
 
 
 class Zone(Enum):
@@ -26,6 +27,8 @@ class Connection:
 
 
 class Hub:
+    _id_counter = count()
+
     def __init__(
         self,
         name: str,
@@ -35,6 +38,7 @@ class Hub:
         color: list[str],
         max_drones: int,
     ) -> None:
+        self.id = next(Hub._id_counter)
         self.name = name
         self.x = x
         self.y = y
@@ -53,11 +57,9 @@ class Map:
 
     def get_hub_idx(self, hub_name) -> int:
         try:
-            return next(
-            i for i, hub in enumerate(self.hubs) if hub.name == hub_name
-        )
-        except Exception as e:
-            raise Exception()
+            return next((hub.id for hub in self.hubs if hub.name == hub_name))
+        except StopIteration:
+            raise ValueError(f"No hub with name {hub_name!r}")
 
     def add_connection(
         self, hub_name1: str, hub_name2: str, capacity: int

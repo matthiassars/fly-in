@@ -32,14 +32,16 @@ class FlyInAnimation(manim.Scene):
                 ),
             )
         ]
-        # connections = [
-        #     manim.Line(start=[h[0].x, h[0].y, 0], end=[h[1].x, h[1].y, 0])
-        #     for c in self.my_map.connections
-        #     if (h := [self.my_map.hubs[name] for name in c.hubs])
-        # ]
+        connections = []
+        for h1 in self.my_map.hubs:
+            for conn in h1.connections:
+                if h1.id < conn.hub_idx:
+                    hub2 = self.my_map.hubs[conn.hub_idx]
+                    connections.append(
+                        manim.Line(start=[h1.x, h1.y, 0], end=[hub2.x, hub2.y, 0])
+                    )
 
-        group = manim.VGroup(*hubs)
-        # group = manim.VGroup(*connections, *hubs)
+        group = manim.VGroup(*connections, *hubs)
         group.move_to(manim.ORIGIN)
 
         self.add(group)
