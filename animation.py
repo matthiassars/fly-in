@@ -10,38 +10,36 @@ class FlyInAnimation(manim.Scene):
         self.my_map: Map = my_map
 
     def construct(self) -> None:
-        hubs = [
-            mobj
-            for hub in self.my_map.hubs
-            for mobj in (
+        map_obj = []
+        for h1 in self.my_map.hubs:
+            for c in h1.connections:
+                h2 = c.hub
+                if h1.id < h2.id:
+                    map_obj += manim.Line(
+                        start=[h1.x, h1.y, 0], end=[h2.x, h2.y, 0]
+                    )
+        for h in self.my_map.hubs:
+            map_obj += (
                 manim.Square(side_length=0.75, fill_opacity=1)
-                .set_fill(hub.color)
+                .set_fill(h.color)
                 .set_sheen_direction(manim.DOWN)
-                .set_stroke(hub.color)
-                .shift(manim.RIGHT * hub.x + manim.UP * hub.y),
+                .set_stroke(h.color)
+                .shift(manim.RIGHT * h.x + manim.UP * h.y)
+            )
+            map_obj += (
                 manim.Text(
-                    hub.name.replace("_", "_\n"),
+                    h.name.replace("_", "_\n"),
                     font_size=36,
                     font="Monospace",
                     weight=manim.BOLD,
                 )
                 .scale(0.2)
-                .shift(manim.RIGHT * hub.x + manim.UP * hub.y)
+                .shift(manim.RIGHT * h.x + manim.UP * h.y)
                 .set_color(
-                    "#ffffff" if color_util.is_dark(hub.color) else "#000000"
-                ),
+                    "#ffffff" if color_util.is_dark(h.color) else "#000000"
+                )
             )
-        ]
-        connections = []
-        for h1 in self.my_map.hubs:
-            for conn in h1.connections:
-                if h1.id < conn.hub_idx:
-                    hub2 = self.my_map.hubs[conn.hub_idx]
-                    connections.append(
-                        manim.Line(start=[h1.x, h1.y, 0], end=[hub2.x, hub2.y, 0])
-                    )
-
-        group = manim.VGroup(*connections, *hubs)
+        group = manim.VGroup(*map_obj)
         group.move_to(manim.ORIGIN)
 
         self.add(group)

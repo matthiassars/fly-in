@@ -20,12 +20,6 @@ class Zone(Enum):
         }[self]
 
 
-@dataclass(frozen=True)
-class Connection:
-    hub_idx: int
-    capacity: int
-
-
 class Hub:
     _id_counter = count()
 
@@ -48,6 +42,12 @@ class Hub:
         self.connections: list[Connection] = []
 
 
+@dataclass(frozen=True)
+class Connection:
+    hub: Hub
+    capacity: int
+
+
 class Map:
     def __init__(self) -> None:
         self.nb_drones: int = 0
@@ -55,16 +55,16 @@ class Map:
         self.end_hub_idx: int = 0
         self.hubs: list[Hub] = []
 
-    def get_hub_idx(self, hub_name) -> int:
+    def find_hub(self, hub_name: str) -> Hub:
         try:
-            return next((hub.id for hub in self.hubs if hub.name == hub_name))
+            return next((hub for hub in self.hubs if hub.name == hub_name))
         except StopIteration:
             raise ValueError(f"No hub with name {hub_name!r}")
 
     def add_connection(
         self, hub_name1: str, hub_name2: str, capacity: int
     ) -> None:
-        idx1 = self.get_hub_idx(hub_name1)
-        idx2 = self.get_hub_idx(hub_name2)
-        self.hubs[idx1].connections.append(Connection(idx2, capacity))
-        self.hubs[idx2].connections.append(Connection(idx1, capacity))
+        hub1 = self.find_hub(hub_name1)
+        hub2 = self.find_hub(hub_name2)
+        self.hubs[hub1.id].connections.append(Connection(hub2, capacity))
+        self.hubs[hub2.id].connections.append(Connection(hub1, capacity))

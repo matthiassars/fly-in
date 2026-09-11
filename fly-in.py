@@ -2,10 +2,9 @@
 
 import sys
 
-from map import Zone, Hub, Connection, Map
-
 import manim
 
+from map import Zone, Hub, Map
 import color_util
 from animation import FlyInAnimation
 
