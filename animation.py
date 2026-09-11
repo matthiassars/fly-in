@@ -1,24 +1,24 @@
 import manim
 
-from map import Map
+from simulation import Simulation
 import color_util
 
 
 class FlyInAnimation(manim.Scene):
-    def __init__(self, my_map: Map):
+    def __init__(self, sim: Simulation):
         super().__init__()
-        self.my_map: Map = my_map
+        self.sim: Simulation = sim
 
     def construct(self) -> None:
         map_obj = []
-        for h1 in self.my_map.hubs:
+        for h1 in self.sim.map.hubs:
             for c in h1.connections:
                 h2 = c.hub
                 if h1.id < h2.id:
                     map_obj += manim.Line(
                         start=[h1.x, h1.y, 0], end=[h2.x, h2.y, 0]
                     )
-        for h in self.my_map.hubs:
+        for h in self.sim.map.hubs:
             map_obj += (
                 manim.Square(side_length=0.75, fill_opacity=1)
                 .set_sheen_direction(manim.DOWN)
@@ -38,7 +38,22 @@ class FlyInAnimation(manim.Scene):
                     "#ffffff" if color_util.is_dark(h.color) else "#000000"
                 )
             )
-        group = manim.VGroup(*map_obj)
+
+        drone_obj = []
+        for d in self.sim.drones:
+            drone_obj += (
+                manim.Circle(radius=0.1, fill_opacity=1)
+                .set_color("#777777")
+                .shift(manim.RIGHT * d.hub.x + manim.UP * d.hub.y)
+            )
+            drone_obj += (
+                manim.Text(str(d.id), font_size=36, font="Monospace")
+                .scale(0.1)
+                .shift(manim.RIGHT * d.hub.x + manim.UP * d.hub.y)
+                .set_color("#000000")
+            )
+
+        group = manim.VGroup(*map_obj, *drone_obj)
         group.move_to(manim.ORIGIN)
 
         self.add(group)

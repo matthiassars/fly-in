@@ -50,9 +50,8 @@ class Connection:
 
 class Map:
     def __init__(self) -> None:
-        self.nb_drones: int = 0
-        self.start_hub_idx: int = 0
-        self.end_hub_idx: int = 0
+        self.start_hub: Hub
+        self.end_hub: Hub
         self.hubs: list[Hub] = []
 
     def find_hub(self, hub_name: str) -> Hub:
