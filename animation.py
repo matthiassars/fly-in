@@ -1,7 +1,7 @@
 import manim
 
 from simulation import Simulation
-import color_util
+from color_util import is_dark
 
 
 class FlyInAnimation(manim.Scene):
@@ -35,7 +35,7 @@ class FlyInAnimation(manim.Scene):
                 .scale(0.2)
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
                 .set_color(
-                    "#ffffff" if color_util.is_dark(h.color) else "#000000"
+                    "#ffffff" if is_dark(h.color) else "#000000"
                 )
             )
 

@@ -9,10 +9,10 @@ class Drone:
 
 
 class Simulation:
-    def __init__(self, map: Map, nb_drones: int) -> None:
+    def __init__(self, map: Map) -> None:
         self.map = map
         self.drones = [
-            Drone(hub=map.start_hub, id=i) for i in range(nb_drones)
+            Drone(hub=map.start_hub, id=i) for i in range(self.map.nb_drones)
         ]
 
     def step(self) -> None: ...
