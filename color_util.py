@@ -21,8 +21,9 @@ def resolve_color(name: Optional[str]) -> list[str]:
         return ["#ffffff"]
 
 
-def is_dark(color: list[str]) -> bool:
-    if len(color) == 1:
-        r, g, b = (int(color[0][i:i+2], 16) for i in (1, 3, 5))
-        return r + g + b <= 381
-    return False
+def is_dark(colors: list[str]) -> bool:
+    def av(color: str):
+        r, g, b = (int(color[i:i+2], 16) for i in (1, 3, 5))
+        return (r + g + b) / 3
+
+    return all(av(color) < 128 for color in colors)
