@@ -5,6 +5,7 @@ import sys
 import manim
 
 from config import Config
+from planner import Planner
 from simulation import Simulation
 from animation import FlyInAnimation
 
@@ -16,13 +17,13 @@ if __name__ == "__main__":
 
     try:
         config = Config(sys.argv[1])
-        map = config.map
-        sim = Simulation(map)
+        planner = Planner(config.map)
+        sim = Simulation(planner)
 
-        min_x = min(h.x for h in map.hubs)
-        max_x = max(h.x for h in map.hubs)
-        min_y = min(h.y for h in map.hubs)
-        max_y = max(h.y for h in map.hubs)
+        min_x = min(h.x for h in config.map.hubs)
+        max_x = max(h.x for h in config.map.hubs)
+        min_y = min(h.y for h in config.map.hubs)
+        max_y = max(h.y for h in config.map.hubs)
 
         frame_width = (max_x - min_x) + 1
         frame_height = (max_y - min_y) + 1

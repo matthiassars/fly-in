@@ -34,26 +34,27 @@ class FlyInAnimation(manim.Scene):
                 )
                 .scale(0.2)
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
-                .set_color(
-                    "#ffffff" if is_dark(h.color) else "#000000"
-                )
+                .set_color("#ffffff" if is_dark(h.color) else "#000000")
             )
 
-        drone_obj = []
-        for d in self.sim.drones:
-            drone_obj += (
-                manim.Circle(radius=0.1, fill_opacity=1)
-                .set_color("#777777")
-                .shift(manim.RIGHT * d.hub.x + manim.UP * d.hub.y)
-            )
-            drone_obj += (
-                manim.Text(str(d.id), font_size=36, font="Monospace")
-                .scale(0.1)
-                .shift(manim.RIGHT * d.hub.x + manim.UP * d.hub.y)
-                .set_color("#000000")
-            )
+        # drone_obj = []
+        # for d in self.sim.drones:
+        #     drone_obj += (
+        #         manim.Circle(radius=0.1, fill_opacity=1)
+        #         .set_color("#777777")
+        #         .shift(manim.RIGHT * d.hub.x + manim.UP * d.hub.y)
+        #     )
+        #     drone_obj += (
+        #         manim.Text(str(d.id), font_size=36, font="Monospace")
+        #         .scale(0.1)
+        #         .shift(manim.RIGHT * d.hub.x + manim.UP * d.hub.y)
+        #         .set_color("#000000")
+        #     )
 
-        group = manim.VGroup(*map_obj, *drone_obj)
+        group = manim.VGroup(
+            *map_obj,
+            # *drone_obj,
+        )
         group.move_to(manim.ORIGIN)
 
         self.add(group)

@@ -1,18 +1,22 @@
-from map import Hub, Map
-from dataclasses import dataclass
+from map import Map, Hub
+from planner import Planner
 
-
-@dataclass
-class Drone:
-    id: int
-    hub: Hub
+from typing import Dict
 
 
 class Simulation:
-    def __init__(self, map: Map) -> None:
-        self.map = map
-        self.drones = [
-            Drone(hub=map.start_hub, id=i) for i in range(self.map.nb_drones)
-        ]
+    State = Dict[int, Hub]
 
-    def step(self) -> None: ...
+    def __init__(self, planner: Planner) -> None:
+        self.map: Map = planner.map
+        self.states: list[Simulation.State] = []
+        for pl_state in planner.states:
+            self.states.append(self.pl_to_sim_state(pl_state))
+
+    def pl_to_sim_state(self, pl_state: Planner.State) -> "Simulation.State":
+        sim_state: Simulation.State = {}
+        for drone_id in range(self.map.nb_drones):
+            sim_state[drone_id] = next(
+                (hub for hub in self.map.hubs if drone_id in pl_state[hub]),
+                None,
+            )
