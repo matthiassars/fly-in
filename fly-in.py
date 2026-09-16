@@ -5,7 +5,6 @@ import sys
 import manim
 
 from config import Config
-from planner import Planner
 from simulation import Simulation
 from animation import FlyInAnimation
 
@@ -16,9 +15,10 @@ if __name__ == "__main__":
         sys.exit(1)
 
     try:
-        config = Config(sys.argv[1])
-        planner = Planner(config.map)
-        sim = Simulation(planner)
+        with open(sys.argv[1], "r") as file:
+            config = Config(file)
+
+        sim = Simulation(config.map)
 
         min_x = min(h.x for h in config.map.hubs)
         max_x = max(h.x for h in config.map.hubs)

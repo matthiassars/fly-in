@@ -20,6 +20,8 @@ class Planner:
             state: Planner.State = {hub: [] for hub in self.map.hubs}
             for hub in self.map.hubs:
                 for drone_id in self.states[-1][hub]:
-                    new_hub = random.choice(hub.connections).hub
+                    new_hub = random.choice(
+                        [conn.hub for conn in hub.connections] + [hub]
+                    )
                     state[new_hub].append(drone_id)
             self.states.append(state)

@@ -5,11 +5,10 @@ from color_util import resolve_color
 
 
 class Config:
-    def __init__(self, file_path: str) -> None:
+    def __init__(self,  file: TextIOWrapper) -> None:
         self.map = Map()
 
-        with open(file_path, "r") as file:
-            self.parse_file(file)
+        self.parse_file(file)
 
         if self.map.nb_drones is None:
             raise Exception("missing required field: nb_drones")
