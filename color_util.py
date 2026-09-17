@@ -11,7 +11,7 @@ def resolve_color(name: Optional[str]) -> list[str]:
             "#ff0000",
             "#ff7f00",
             "#ffff00",
-            "#00ff00",
+            "#007f00",
             "#0000ff",
             "#7f00ff",
         ]

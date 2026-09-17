@@ -1,5 +1,8 @@
+import textwrap
+
 import manim
 
+from map import Hub
 from simulation import Simulation
 from color_util import is_dark
 
@@ -10,24 +13,31 @@ class FlyInAnimation(manim.Scene):
         self.sim: Simulation = sim
 
     def construct(self) -> None:
+        def hub_size(hub: Hub) -> float:
+            return 0.7 if hub.max_drones <= 1 else 0.85
+
         map_obj = []
         for h1 in self.sim.map.hubs:
             for c in h1.connections:
                 h2 = c.hub
                 if h1.id < h2.id:
                     map_obj += manim.Line(
-                        start=[h1.x, h1.y, 0], end=[h2.x, h2.y, 0]
+                        start=[h1.x, h1.y, 0],
+                        end=[h2.x, h2.y, 0],
+                        stroke_width=(4 if c.capacity <= 1 else 8),
                     )
         for h in self.sim.map.hubs:
             map_obj += (
-                manim.Square(side_length=0.75, fill_opacity=1)
+                manim.Square(side_length=hub_size(h), fill_opacity=1)
                 .set_sheen_direction(manim.DOWN)
                 .set_color(h.color)
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
             )
             map_obj += (
                 manim.Text(
-                    h.name.replace("_", "_\n"),
+                    textwrap.fill(
+                        h.name.replace("_", "_ "), round(14 * hub_size(h))
+                    ).replace(" ", ""),
                     font_size=36,
                     font="Monospace",
                     weight=manim.BOLD,
@@ -42,7 +52,7 @@ class FlyInAnimation(manim.Scene):
         #     drone_obj += (
         #         manim.Circle(radius=0.1, fill_opacity=1)
         #         .set_color("#777777")
-        #         .shift(manim.RIGHT * d.hub.x + manim.UP * d.hub.y)
+        #         .shift(manim.RIGHT * d. + manim.UP * d.hub.y)
         #     )
         #     drone_obj += (
         #         manim.Text(str(d.id), font_size=36, font="Monospace")

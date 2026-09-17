@@ -41,7 +41,7 @@ class Config:
         conn = parts[0]
         metadata = Config.parse_metadata(parts[1]) if len(parts) > 1 else {}
         hub_name1, hub_name2 = conn.split("-", 1)
-        capacity = int(metadata.get("capacity", "1"))
+        capacity = int(metadata.get("max_link_capacity", "1"))
         return hub_name1, hub_name2, capacity
 
     def parse_file(self, file: TextIOWrapper) -> None:
