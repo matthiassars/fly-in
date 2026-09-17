@@ -68,3 +68,35 @@ class Map:
         hub2 = self.find_hub(hub_name2)
         self.hubs[hub1.id].connections.append(Connection(hub2, capacity))
         self.hubs[hub2.id].connections.append(Connection(hub1, capacity))
+
+    @property
+    def min_x(self) -> int:
+        return min(h.x for h in self.hubs)
+
+    @property
+    def max_x(self) -> int:
+        return max(h.x for h in self.hubs)
+
+    @property
+    def min_y(self) -> int:
+        return min(h.y for h in self.hubs)
+
+    @property
+    def max_y(self) -> int:
+        return max(h.y for h in self.hubs)
+
+    @property
+    def width(self) -> int:
+        return self.max_x - self.min_x + 1
+
+    @property
+    def height(self) -> int:
+        return self.max_y - self.min_y + 1
+
+    @property
+    def center_x(self) -> float:
+        return (self.max_x + self.min_x) / 2
+
+    @property
+    def center_y(self) -> float:
+        return (self.max_y + self.min_y) / 2

@@ -39,13 +39,9 @@ class Animation(manim.Scene):
             y = hub.y + random.uniform(-d, d)
             return manim.RIGHT * x + manim.UP * y
 
-        center_x = (
-            min(h.x for h in self.map.hubs) + max(h.x for h in self.map.hubs)
-        ) / 2
-        center_y = (
-            min(h.y for h in self.map.hubs) + max(h.y for h in self.map.hubs)
-        ) / 2
-        self.camera.frame_center = center_x * manim.RIGHT + center_y * manim.UP
+        self.camera.frame_center = (
+            self.map.center_x * manim.RIGHT + self.map.center_y * manim.UP
+        )
 
         manim.Text.set_default(font_size=36, font="Monospace")
 
