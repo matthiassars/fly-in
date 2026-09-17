@@ -11,7 +11,7 @@ from color_util import is_dark
 DRONE_R: float = 0.1
 
 
-class FlyInAnimation(manim.Scene):
+class Animation(manim.Scene):
     def __init__(self, sim: Simulation):
         super().__init__()
         self.sim: Simulation = sim

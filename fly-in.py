@@ -7,7 +7,7 @@ import manim
 
 from config import Config
 from simulation import Simulation
-from animation import FlyInAnimation
+from animation import Animation
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
@@ -43,7 +43,7 @@ if __name__ == "__main__":
             "custom_folders": True,
         }
     ):
-        scene = FlyInAnimation(sim)
+        scene = Animation(sim)
         scene.render()
 
     sim.print()
