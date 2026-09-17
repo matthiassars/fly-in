@@ -8,7 +8,7 @@ from map import Hub, Map
 from simulation import Simulation
 from color_util import is_dark
 
-DRONE_R: float = 0.2
+DRONE_R: float = 0.1
 
 
 class FlyInAnimation(manim.Scene):
@@ -47,6 +47,8 @@ class FlyInAnimation(manim.Scene):
         ) / 2
         self.camera.frame_center = center_x * manim.RIGHT + center_y * manim.UP
 
+        manim.Text.set_default(font_size=36, font="Monospace")
+
         map_mobj: list[manim.Mobject] = []
 
         for h1 in self.sim.map.hubs:
@@ -56,7 +58,7 @@ class FlyInAnimation(manim.Scene):
                     map_mobj += manim.ArcBetweenPoints(
                         start=[h1.x, h1.y, 0],
                         end=[h2.x, h2.y, 0],
-                        stroke_width=(4 if c.capacity <= 1 else 8),
+                        stroke_width=(2 if c.capacity <= 1 else 4),
                         angle=min(
                             max((h1.x - h2.x) * (h1.y + h2.y) * 2.0, -1.0), 1.0
                         ),
@@ -70,12 +72,7 @@ class FlyInAnimation(manim.Scene):
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
             )
             map_mobj.append(
-                manim.Text(
-                    wrap(h.name, 10),
-                    font_size=36,
-                    font="Monospace",
-                    weight=manim.BOLD,
-                )
+                manim.Text(wrap(h.name, 10), weight=manim.BOLD)
                 .scale(0.25)
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
                 .set_color("#ffffff" if is_dark(h.color) else "#000000")
@@ -90,8 +87,8 @@ class FlyInAnimation(manim.Scene):
                 .shift(pos)
             )
             label_mobj = (
-                manim.Text(f"{drone_id + 1}", font_size=36, font="Monospace")
-                .scale(0.4)
+                manim.Text(f"{drone_id + 1}")
+                .scale(0.35)
                 .shift(pos)
                 .set_color("#000000")
             )
