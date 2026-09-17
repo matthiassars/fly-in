@@ -42,6 +42,9 @@ class Animation(manim.Scene):
         self.camera.frame_center = (
             self.map.center_x * manim.RIGHT + self.map.center_y * manim.UP
         )
+        # self.camera.shift(
+        #     self.map.center_x * manim.RIGHT + self.map.center_y * manim.UP
+        # )
 
         manim.Text.set_default(font_size=36, font="Monospace")
 
@@ -51,19 +54,29 @@ class Animation(manim.Scene):
             for c in h1.connections:
                 h2 = c.hub
                 if h1.id < h2.id:
-                    map_mobj += manim.ArcBetweenPoints(
-                        start=[h1.x, h1.y, 0],
-                        end=[h2.x, h2.y, 0],
-                        stroke_width=(2 if c.capacity <= 1 else 4),
-                        angle=min(
-                            max((h1.x - h2.x) * (h1.y + h2.y) * 2.0, -1.0), 1.0
-                        ),
+                    start = [h1.x, h1.y, 0]
+                    end = [h2.x, h2.y, 0]
+                    stroke_width = 2 if c.capacity <= 1 else 4
+                    angle = min(
+                        max((h1.x - h2.x) * (h1.y + h2.y) * 2.0, -1.0), 1.0
                     )
+                    if abs(angle) < 1e-3:
+                        arc = manim.Line(
+                            start=start, end=end, stroke_width=stroke_width
+                        )
+                    else:
+                        arc = manim.ArcBetweenPoints(
+                            start=start,
+                            end=end,
+                            stroke_width=stroke_width,
+                            angle=angle,
+                        )
+                    map_mobj.append(arc)
 
         for h in self.sim.map.hubs:
             map_mobj.append(
                 manim.Square(side_length=hub_size(h), fill_opacity=1)
-                .set_sheen_direction(manim.DOWN)
+                # .set_sheen_direction(manim.DOWN)
                 .set_color(h.color)
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
             )
