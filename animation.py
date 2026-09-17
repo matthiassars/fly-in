@@ -16,7 +16,7 @@ class FlyInAnimation(manim.Scene):
         def hub_size(hub: Hub) -> float:
             return 0.7 if hub.max_drones <= 1 else 0.85
 
-        map_obj = []
+        map_obj: list[manim.Mobject] = []
         for h1 in self.sim.map.hubs:
             for c in h1.connections:
                 h2 = c.hub
