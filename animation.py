@@ -53,10 +53,13 @@ class FlyInAnimation(manim.Scene):
             for c in h1.connections:
                 h2 = c.hub
                 if h1.id < h2.id:
-                    map_mobj += manim.Line(
+                    map_mobj += manim.ArcBetweenPoints(
                         start=[h1.x, h1.y, 0],
                         end=[h2.x, h2.y, 0],
                         stroke_width=(4 if c.capacity <= 1 else 8),
+                        angle=min(
+                            max((h1.x - h2.x) * (h1.y + h2.y) * 2.0, -1.0), 1.0
+                        ),
                     )
 
         for h in self.sim.map.hubs:
@@ -78,7 +81,7 @@ class FlyInAnimation(manim.Scene):
                 .set_color("#ffffff" if is_dark(h.color) else "#000000")
             )
 
-        drone_mobj = []
+        drone_mobj: list[manim.Mobject] = []
         for drone_id in reversed(range(self.map.nb_drones)):
             pos = drone_pos(self.sim.map.start_hub)
             circle_mobj = (

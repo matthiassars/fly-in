@@ -19,7 +19,7 @@ class Planner:
     def make_plan(self):
         import random
 
-        while len(self.states) < 5:
+        while len(self.states) < 2:
             state = State({hub: [] for hub in self.map.hubs})
             for hub in self.map.hubs:
                 for drone_id in self.states[-1][hub]:

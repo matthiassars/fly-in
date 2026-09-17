@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import sys
+import pathlib
 
 import manim
 
@@ -23,10 +24,8 @@ if __name__ == "__main__":
     max_x = max(h.x for h in config.map.hubs)
     min_y = min(h.y for h in config.map.hubs)
     max_y = max(h.y for h in config.map.hubs)
-
     frame_width = (max_x - min_x) + 1
     frame_height = (max_y - min_y) + 1
-
     pixel_width = round(200 * frame_width)
     pixel_height = round(200 * frame_height)
 
@@ -40,7 +39,7 @@ if __name__ == "__main__":
             "pixel_height": pixel_height,
             "media_dir": "./media",
             "video_dir": "./media",
-            "output_file": "fly-in",
+            "output_file": pathlib.Path(sys.argv[1]).stem + ".mp4",
             "custom_folders": True,
         }
     ):
