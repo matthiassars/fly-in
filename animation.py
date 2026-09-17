@@ -1,3 +1,4 @@
+import re
 import textwrap
 
 import manim
@@ -14,7 +15,14 @@ class FlyInAnimation(manim.Scene):
 
     def construct(self) -> None:
         def hub_size(hub: Hub) -> float:
-            return 0.7 if hub.max_drones <= 1 else 0.85
+            if self.sim.map.start_hub == hub or self.sim.map.end_hub == hub:
+                return 1
+            return 0.75 if hub.max_drones <= 1 else 0.85
+
+        def wrap(str: str, width: int) -> str:
+            return textwrap.fill(
+                re.sub(r"(?<=[a-zA-Z])(?=[0-9])|(?<=_)(?=.)", " ", str), width
+            ).replace(" ", "")
 
         map_obj: list[manim.Mobject] = []
         for h1 in self.sim.map.hubs:
@@ -35,14 +43,12 @@ class FlyInAnimation(manim.Scene):
             )
             map_obj += (
                 manim.Text(
-                    textwrap.fill(
-                        h.name.replace("_", "_ "), round(14 * hub_size(h))
-                    ).replace(" ", ""),
+                    wrap(h.name, 10),
                     font_size=36,
                     font="Monospace",
                     weight=manim.BOLD,
                 )
-                .scale(0.2)
+                .scale(0.25)
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
                 .set_color("#ffffff" if is_dark(h.color) else "#000000")
             )
