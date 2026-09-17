@@ -1,9 +1,7 @@
-from typing import Optional
-
 import webcolors
 
 
-def resolve_color(name: Optional[str]) -> list[str]:
+def resolve_color(name: str) -> list[str]:
     if not name:
         return ["#ffffff"]
     if name == "rainbow":
