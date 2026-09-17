@@ -1,17 +1,21 @@
 import re
 import textwrap
+import random
 
 import manim
 
-from map import Hub
+from map import Hub, Map
 from simulation import Simulation
 from color_util import is_dark
+
+DRONE_R: float = 0.2
 
 
 class FlyInAnimation(manim.Scene):
     def __init__(self, sim: Simulation):
         super().__init__()
         self.sim: Simulation = sim
+        self.map: Map = sim.map
 
     def construct(self) -> None:
         def hub_size(hub: Hub) -> float:
@@ -19,29 +23,50 @@ class FlyInAnimation(manim.Scene):
                 return 1
             return 0.75 if hub.max_drones <= 1 else 0.85
 
-        def wrap(str: str, width: int) -> str:
+        def wrap(text: str, width: int) -> str:
             return textwrap.fill(
-                re.sub(r"(?<=[a-zA-Z])(?=[0-9])|(?<=_)(?=.)", " ", str), width
+                re.sub(
+                    r"(?<=[a-zA-Z])(?=[0-9])|(?<=[0-9])(?=[a-zA-Z])|(?<=_)(?=.)",
+                    " ",
+                    text,
+                ),
+                width,
             ).replace(" ", "")
 
-        map_obj: list[manim.Mobject] = []
+        def drone_pos(hub: Hub):
+            d = hub_size(hub) / 2 - DRONE_R
+            x = hub.x + random.uniform(-d, d)
+            y = hub.y + random.uniform(-d, d)
+            return manim.RIGHT * x + manim.UP * y
+
+        center_x = (
+            min(h.x for h in self.map.hubs) + max(h.x for h in self.map.hubs)
+        ) / 2
+        center_y = (
+            min(h.y for h in self.map.hubs) + max(h.y for h in self.map.hubs)
+        ) / 2
+        self.camera.frame_center = center_x * manim.RIGHT + center_y * manim.UP
+
+        map_mobj: list[manim.Mobject] = []
+
         for h1 in self.sim.map.hubs:
             for c in h1.connections:
                 h2 = c.hub
                 if h1.id < h2.id:
-                    map_obj += manim.Line(
+                    map_mobj += manim.Line(
                         start=[h1.x, h1.y, 0],
                         end=[h2.x, h2.y, 0],
                         stroke_width=(4 if c.capacity <= 1 else 8),
                     )
+
         for h in self.sim.map.hubs:
-            map_obj += (
+            map_mobj.append(
                 manim.Square(side_length=hub_size(h), fill_opacity=1)
                 .set_sheen_direction(manim.DOWN)
                 .set_color(h.color)
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
             )
-            map_obj += (
+            map_mobj.append(
                 manim.Text(
                     wrap(h.name, 10),
                     font_size=36,
@@ -53,25 +78,33 @@ class FlyInAnimation(manim.Scene):
                 .set_color("#ffffff" if is_dark(h.color) else "#000000")
             )
 
-        # drone_obj = []
-        # for d in self.sim.drones:
-        #     drone_obj += (
-        #         manim.Circle(radius=0.1, fill_opacity=1)
-        #         .set_color("#777777")
-        #         .shift(manim.RIGHT * d. + manim.UP * d.hub.y)
-        #     )
-        #     drone_obj += (
-        #         manim.Text(str(d.id), font_size=36, font="Monospace")
-        #         .scale(0.1)
-        #         .shift(manim.RIGHT * d.hub.x + manim.UP * d.hub.y)
-        #         .set_color("#000000")
-        #     )
+        drone_mobj = []
+        for drone_id in reversed(range(self.map.nb_drones)):
+            pos = drone_pos(self.sim.map.start_hub)
+            circle_mobj = (
+                manim.Circle(radius=DRONE_R, fill_opacity=1)
+                .set_color("#7f7f7f")
+                .shift(pos)
+            )
+            label_mobj = (
+                manim.Text(f"{drone_id + 1}", font_size=36, font="Monospace")
+                .scale(0.4)
+                .shift(pos)
+                .set_color("#000000")
+            )
+            drone_mobj.append(manim.VGroup([circle_mobj, label_mobj]))
 
-        group = manim.VGroup(
-            *map_obj,
-            # *drone_obj,
-        )
-        group.move_to(manim.ORIGIN)
+        self.add(*map_mobj)
+        self.add(*drone_mobj)
 
-        self.add(group)
+        for moves in self.sim.turns:
+            animations = []
+            for drone_id in moves:
+                animations.append(
+                    drone_mobj[drone_id]
+                    .animate(path_arc=random.uniform(-1.0, 1.0))
+                    .move_to(drone_pos(moves[drone_id]))
+                )
+            self.play(*animations, run_time=1)
+
         self.wait()
