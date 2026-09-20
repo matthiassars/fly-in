@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from enum import Enum
 from typing import Optional
 from itertools import count
@@ -39,13 +38,21 @@ class Hub:
         self.zone = zone
         self.color = color
         self.max_drones = max_drones
-        self.connections: list[Connection] = []
+
+    def __eq__(self, other) -> bool:
+        return self.id == other.id
+
+    def __lt__(self, other) -> bool:
+        return self.id < other.id
+
+    def __hash__(self) -> int:
+        return hash(self.id)
 
 
-@dataclass(frozen=True)
 class Connection:
-    hub: Hub
-    capacity: int
+    def __init__(self, hub1: Hub, hub2: Hub, capacity: int) -> None:
+        self.hub1, self.hub2 = sorted((hub1, hub2))
+        self.capacity: int = capacity
 
 
 class Map:
@@ -54,6 +61,7 @@ class Map:
         self.start_hub: Hub
         self.end_hub: Hub
         self.hubs: list[Hub] = []
+        self.conn: list[Connection] = []
 
     def find_hub(self, hub_name: str) -> Hub:
         try:
@@ -66,8 +74,7 @@ class Map:
     ) -> None:
         hub1 = self.find_hub(hub_name1)
         hub2 = self.find_hub(hub_name2)
-        self.hubs[hub1.id].connections.append(Connection(hub2, capacity))
-        self.hubs[hub2.id].connections.append(Connection(hub1, capacity))
+        self.conn.append(Connection(hub1, hub2, capacity))
 
     @property
     def min_x(self) -> int:
