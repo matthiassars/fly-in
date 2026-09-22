@@ -5,7 +5,7 @@ from color_util import resolve_color
 
 
 class Config:
-    def __init__(self,  file: TextIOWrapper) -> None:
+    def __init__(self, file: TextIOWrapper) -> None:
         self.map = Map()
 
         self.parse_file(file)
@@ -61,12 +61,10 @@ class Config:
                 self.map.nb_drones = int(value)
             case "start_hub":
                 hub = Config.parse_hub(value)
-                self.map.hubs.append(hub)
-                self.map.start_hub = hub
+                self.map.add_start_hub(hub)
             case "end_hub":
                 hub = Config.parse_hub(value)
-                self.map.hubs.append(hub)
-                self.map.end_hub = hub
+                self.map.add_end_hub(hub)
             case "hub":
                 self.map.hubs.append(Config.parse_hub(value))
             case "connection":

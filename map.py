@@ -1,6 +1,8 @@
 from enum import Enum
 from typing import Optional
 from itertools import count
+from collections import defaultdict
+from math import inf
 
 
 class Zone(Enum):
@@ -37,12 +39,12 @@ class Hub:
         self.y = y
         self.zone = zone
         self.color = color
-        self.max_drones = max_drones
+        self.max_drones = 0 if zone == Zone.BLOCKED else max_drones
 
-    def __eq__(self, other) -> bool:
+    def __eq__(self, other: "Hub") -> bool:
         return self.id == other.id
 
-    def __lt__(self, other) -> bool:
+    def __lt__(self, other: "Hub") -> bool:
         return self.id < other.id
 
     def __hash__(self) -> int:
@@ -50,9 +52,21 @@ class Hub:
 
 
 class Connection:
-    def __init__(self, hub1: Hub, hub2: Hub, capacity: int) -> None:
-        self.hub1, self.hub2 = sorted((hub1, hub2))
+    def __init__(self, hub1: Hub, hub2: Hub, capacity: int = 1) -> None:
+        self.hubs: tuple[Hub, Hub] = tuple(sorted((hub1, hub2)))
         self.capacity: int = capacity
+
+    def __eq__(self, other: "Connection") -> bool:
+        return self.hubs == other.hubs
+
+    def __hash__(self) -> int:
+        return hash(self.hubs)
+
+    def other(self, hub: Hub) -> Hub:
+        if hub == self.hubs[0]:
+            return self.hubs[1]
+        elif hub == self.hubs[1]:
+            return self.hubs[0]
 
 
 class Map:
@@ -61,7 +75,8 @@ class Map:
         self.start_hub: Hub
         self.end_hub: Hub
         self.hubs: list[Hub] = []
-        self.conn: list[Connection] = []
+        self.connections: list[Connection] = []
+        self.adjacent: defaultdict[Hub, list[Connection]] = defaultdict(list)
 
     def find_hub(self, hub_name: str) -> Hub:
         try:
@@ -69,12 +84,25 @@ class Map:
         except StopIteration:
             raise ValueError(f"No hub with name {hub_name!r}")
 
+    def add_start_hub(self, hub: Hub) -> None:
+        self.hubs.append(hub)
+        self.start_hub = hub
+        hub.max_drones = inf
+
+    def add_end_hub(self, hub: Hub) -> None:
+        self.hubs.append(hub)
+        self.end_hub = hub
+        hub.max_drones = inf
+
     def add_connection(
         self, hub_name1: str, hub_name2: str, capacity: int
     ) -> None:
         hub1 = self.find_hub(hub_name1)
         hub2 = self.find_hub(hub_name2)
-        self.conn.append(Connection(hub1, hub2, capacity))
+        conn = Connection(hub1, hub2, capacity)
+        self.connections.append(conn)
+        self.adjacent[hub1].append(conn)
+        self.adjacent[hub2].append(conn)
 
     @property
     def min_x(self) -> int:

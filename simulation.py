@@ -1,35 +1,93 @@
 from typing import Dict
+from copy import deepcopy
 
-from map import Map, Hub
-from planner import State, Planner
+from map import Hub, Map
 
 
 class Moves(Dict[int, Hub]):
-    def print(self) -> None:
-        print(
-            " ".join(f"D{drone_id}-{self[drone_id].name}" for drone_id in self)
-        )
+    def nb_drones(self, hub: Hub) -> int:
+        return sum(val == hub for val in self.values())
 
 
 class Simulation:
     def __init__(self, map: Map) -> None:
         self.map = map
-        states = Planner(map).states
-        self.turns: list[Moves] = []
-        for state_id in range(1, len(Planner(map).states)):
-            self.turns.append(
-                self.state_to_moves(states[state_id - 1], states[state_id])
+        self.states: list[Moves] = [Moves()]
+        self.moves: list[Moves] = []
+        self.plan_moves()
+
+    def print_moves(self) -> None:
+        for moves in self.moves:
+            print(
+                " ".join(
+                    [
+                        f"D{drone_id}-{hub.name}"
+                        for drone_id, hub in moves.items()
+                    ]
+                )
             )
 
-    def state_to_moves(self, old_state: State, state: State) -> Moves:
-        moves = Moves({})
-        for drone_id in range(self.map.nb_drones):
-            old_hub = old_state.get_hub(drone_id)
-            hub = state.get_hub(drone_id)
-            if old_hub != hub:
-                moves[drone_id] = hub
-        return moves
+    def get_state(self, tick: int) -> Moves:
+        while tick >= len(self.states):
+            self.states.append(deepcopy(self.states[-1]))
+        return self.states[tick]
 
-    def print(self) -> None:
-        for moves in self.turns:
-            moves.print()
+    def get_distances(self) -> dict[Hub, int]:
+        distances: dict[Hub, int] = {hub: -1 for hub in self.map.hubs}
+        distances[self.map.end_hub] = 0
+        tick: int = 1
+        while distances[self.map.start_hub] == -1:
+            state = self.get_state(tick)
+            for hub in self.map.hubs:
+                if distances[hub] != -1:
+                    for conn in self.map.adjacent[hub]:
+                        neighbor = conn.other(hub)
+                        if (
+                            distances[neighbor] == -1
+                            and state.nb_drones(neighbor) < neighbor.max_drones
+                        ):
+                            distances[neighbor] = tick
+            tick += 1
+        return distances
+
+    def add_drone(self, drone_id: int) -> None:
+        # print("drone", drone_id)
+        distances: dict[Hub, int] = self.get_distances()
+        # print(
+        #     "distances:",
+        #     " ".join(f"{hub.name} {distances[hub]}" for hub in self.map.hubs),
+        # )
+
+        hub: Hub = self.map.start_hub
+        for tick in reversed(range(len(self.states))):
+            # print("tick:", tick)
+            self.states[tick][drone_id] = hub
+            # print(f"    drone: {drone_id}  tick: {tick}  hub: {hub.name}")
+            if distances[hub] == tick and tick > 0:
+                neighbors = [c.other(hub) for c in self.map.adjacent[hub]]
+                hub = next(hub for hub in neighbors if distances[hub] < tick)
+        # print("states:")
+        # for tick in range(len(self.states)):
+        #     print(
+        #         f"    {tick}:",
+        #         "  ".join(
+        #             f"drone {id}: {self.states[tick][id].name}"
+        #             for id in range(len(self.states[tick]))
+        #         ),
+        #     )
+
+    def plan_moves(self) -> None:
+        for drone_id in reversed(range(self.map.nb_drones)):
+            self.add_drone(drone_id)
+        self.states.reverse()
+        for tick in range(1, len(self.states)):
+            self.moves.append(
+                Moves(
+                    {
+                        drone_id: hub
+                        for drone_id, hub in self.states[tick].items()
+                        if self.states[tick - 1][drone_id]
+                        != self.states[tick][drone_id]
+                    }
+                )
+            )

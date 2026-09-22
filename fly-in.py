@@ -21,7 +21,7 @@ if __name__ == "__main__":
     map = config.map
     sim = Simulation(map)
 
-    sim.print()
+    sim.print_moves()
 
     with manim.tempconfig(
         {

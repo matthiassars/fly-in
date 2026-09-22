@@ -1,6 +1,7 @@
-import re
-import textwrap
+from re import sub
+from textwrap import fill
 import random
+from numpy import clip
 
 import manim
 
@@ -24,16 +25,12 @@ class Animation(manim.Scene):
             return 0.75 if hub.max_drones <= 1 else 0.85
 
         def wrap(text: str, width: int) -> str:
-            return textwrap.fill(
-                re.sub(
-                    r"(?<=[a-zA-Z])(?=[0-9])|(?<=[0-9])(?=[a-zA-Z])|(?<=_)(?=.)",
-                    " ",
-                    text,
-                ),
-                width,
-            ).replace(" ", "")
+            breakable = (
+                r"(?<=[a-zA-Z])(?=[0-9])|(?<=[0-9])(?=[a-zA-Z])|(?<=_)(?=.)"
+            )
+            return fill(sub(breakable, " ", text), width).replace(" ", "")
 
-        def drone_pos(hub: Hub):
+        def drone_pos(hub: Hub, drone_id: int):
             d = hub_size(hub) / 2 - DRONE_R
             x = hub.x + random.uniform(-d, d)
             y = hub.y + random.uniform(-d, d)
@@ -50,15 +47,18 @@ class Animation(manim.Scene):
 
         map_mobj: list[manim.Mobject] = []
 
-        for c in self.map.conn:
-            start = [c.hub1.x, c.hub1.y, 0]
-            end = [c.hub2.x, c.hub2.y, 0]
-            stroke_width = 2 if c.capacity <= 1 else 4
-            angle = min(
-                max((c.hub1.x - c.hub2.x) * (c.hub1.y + c.hub2.y) * 2.0, -1.0),
+        for c in self.map.connections:
+            start = [c.hubs[0].x, c.hubs[0].y, 0]
+            end = [c.hubs[1].x, c.hubs[1].y, 0]
+            stroke_width = 2 if c.capacity <= 1 else 8
+            angle = clip(
+                (c.hubs[0].x - c.hubs[1].x)
+                * (c.hubs[0].y + c.hubs[1].y)
+                * 2.0,
+                -1.0,
                 1.0,
             )
-            if abs(angle) < 1e-3:
+            if False:  # abs(angle) < 1e-9:
                 arc = manim.Line(
                     start=start, end=end, stroke_width=stroke_width
                 )
@@ -85,8 +85,8 @@ class Animation(manim.Scene):
             )
 
         drone_mobj: list[manim.Mobject] = []
-        for drone_id in reversed(range(self.map.nb_drones)):
-            pos = drone_pos(self.sim.map.start_hub)
+        for drone_id in range(self.map.nb_drones):
+            pos = drone_pos(self.sim.map.start_hub, drone_id)
             circle_mobj = (
                 manim.Circle(radius=DRONE_R, fill_opacity=1)
                 .set_color("#7f7f7f")
@@ -103,14 +103,15 @@ class Animation(manim.Scene):
         self.add(*map_mobj)
         self.add(*drone_mobj)
 
-        for moves in self.sim.turns:
+        for moves in self.sim.moves:
             animations = []
             for drone_id in moves:
                 animations.append(
                     drone_mobj[drone_id]
                     .animate(path_arc=random.uniform(-1.0, 1.0))
-                    .move_to(drone_pos(moves[drone_id]))
+                    .move_to(drone_pos(moves[drone_id], drone_id))
                 )
-            self.play(*animations, run_time=1)
+            if animations:
+                self.play(*animations, run_time=1)
 
         self.wait()
