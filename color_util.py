@@ -14,6 +14,8 @@ def resolve_color(name: str) -> list[str]:
             "#7f00ff",
         ]
     try:
+        if name.startswith("#"):
+            return [webcolors.normalize_hex(name)]
         return [webcolors.name_to_hex(name)]
     except ValueError:
         return ["#ffffff"]

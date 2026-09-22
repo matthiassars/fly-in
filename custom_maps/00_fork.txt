@@ -1,0 +1,15 @@
+nb_drones: 8
+
+start_hub: start 0 0 [color=#005f00]
+hub: top 2 1 [color=#00001f]
+hub: bottom0 1 -1 [color=#00001f]
+hub: bottom1 2 -1 [color=#00001f]
+hub: bottom2 3 -1 [color=#00001f]
+end_hub: goal 4 0 [color=rainbow]
+
+connection: start-top
+connection: top-goal
+connection: start-bottom0
+connection: bottom0-bottom1
+connection: bottom1-bottom2
+connection: bottom2-goal

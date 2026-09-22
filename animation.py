@@ -20,7 +20,7 @@ class Animation(manim.Scene):
 
     def construct(self) -> None:
         def hub_size(hub: Hub) -> float:
-            if self.sim.map.start_hub == hub or self.sim.map.end_hub == hub:
+            if hub == self.sim.map.start_hub or hub == self.sim.map.end_hub:
                 return 1
             return 0.75 if hub.max_drones <= 1 else 0.85
 
@@ -78,7 +78,7 @@ class Animation(manim.Scene):
                 .set_color(h.color).shift(manim.RIGHT * h.x + manim.UP * h.y)
             )
             map_mobj.append(
-                manim.Text(wrap(h.name, 10), weight=manim.BOLD)
+                manim.Text(wrap(h.name, 11), weight=manim.BOLD)
                 .scale(0.25)
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
                 .set_color("#ffffff" if is_dark(h.color) else "#000000")
@@ -100,17 +100,31 @@ class Animation(manim.Scene):
             )
             drone_mobj.append(manim.VGroup([circle_mobj, label_mobj]))
 
+        counter = (
+            manim.Integer(0, mob_class=manim.Text)
+            .scale(0.25)
+            .set_color("#ffff7f")
+            .shift(
+                manim.RIGHT * (self.map.min_x - 0.4)
+                + manim.UP * (self.map.min_y - 0.4)
+            )
+        )
+
         self.add(*map_mobj)
         self.add(*drone_mobj)
+        self.add(counter)
 
-        for moves in self.sim.moves:
+        for tick in range(len(self.sim.moves)):
             animations = []
-            for drone_id in moves:
+            for drone_id in self.sim.moves[tick]:
                 animations.append(
                     drone_mobj[drone_id]
                     .animate(path_arc=random.uniform(-1.0, 1.0))
-                    .move_to(drone_pos(moves[drone_id], drone_id))
+                    .move_to(
+                        drone_pos(self.sim.moves[tick][drone_id], drone_id)
+                    )
                 )
+            animations.append(counter.animate.set_value(tick + 1))
             if animations:
                 self.play(*animations, run_time=1)
 

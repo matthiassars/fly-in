@@ -21,8 +21,8 @@ class Simulation:
             print(
                 " ".join(
                     [
-                        f"D{drone_id}-{hub.name}"
-                        for drone_id, hub in moves.items()
+                        f"D{drone_id}-{moves[drone_id].name}"
+                        for drone_id in moves
                     ]
                 )
             )
@@ -51,27 +51,28 @@ class Simulation:
         return distances
 
     def add_drone(self, drone_id: int) -> None:
-        # print("drone", drone_id)
+        print("drone", drone_id)
         distances: dict[Hub, int] = self.get_distances()
-        # print(
-        #     "distances:",
-        #     " ".join(f"{hub.name} {distances[hub]}" for hub in self.map.hubs),
-        # )
+        print(
+            "distances:",
+            " ".join(f"{hub.name} {distances[hub]}" for hub in self.map.hubs),
+        )
 
         hub: Hub = self.map.start_hub
         for tick in reversed(range(len(self.states))):
-            # print("tick:", tick)
             self.states[tick][drone_id] = hub
-            # print(f"    drone: {drone_id}  tick: {tick}  hub: {hub.name}")
+            print(f"    drone: {drone_id}  tick: {tick}  hub: {hub.name}")
             if distances[hub] == tick and tick > 0:
                 neighbors = [c.other(hub) for c in self.map.adjacent[hub]]
-                hub = next(hub for hub in neighbors if distances[hub] < tick)
-        # print("states:")
+                hub = next(
+                    hub for hub in neighbors if 0 <= distances[hub] < tick
+                )
+        print("states:")
         # for tick in range(len(self.states)):
         #     print(
         #         f"    {tick}:",
         #         "  ".join(
-        #             f"drone {id}: {self.states[tick][id].name}"
+        #             f"{id}: {self.states[tick][id].name}"
         #             for id in range(len(self.states[tick]))
         #         ),
         #     )
@@ -80,6 +81,15 @@ class Simulation:
         for drone_id in reversed(range(self.map.nb_drones)):
             self.add_drone(drone_id)
         self.states.reverse()
+        print("states:")
+        for tick in range(len(self.states)):
+            print(
+                f"    {tick}:",
+                "  ".join(
+                    f"{id}: {self.states[tick][id].name}"
+                    for id in range(len(self.states[tick]))
+                ),
+            )
         for tick in range(1, len(self.states)):
             self.moves.append(
                 Moves(
