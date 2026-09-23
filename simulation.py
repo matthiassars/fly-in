@@ -1,7 +1,7 @@
 from typing import Dict
 from copy import deepcopy
 
-from map import Hub, Map
+from map import Zone, Hub, Map
 
 
 class Moves(Dict[int, Hub]):
@@ -37,16 +37,33 @@ class Simulation:
         distances[self.map.end_hub] = 0
         tick: int = 0
         while distances[self.map.start_hub] == -1:
+            print("tick:", tick)
+            print(
+                ", ".join(
+                    f"{hub.name} {distances[hub]}" for hub in self.map.hubs
+                )
+            )
+
             state = self.get_state(tick + 1)
-            for hub in self.map.hubs:
-                if distances[hub] != -1:
-                    for conn in self.map.adjacent[hub]:
-                        neighbor = conn.other(hub)
-                        if (
-                            distances[neighbor] == -1
-                            and state.nb_drones(neighbor) < neighbor.max_drones
-                        ):
-                            distances[neighbor] = tick + hub.zone.movement_cost
+            print(
+                "state:",
+                ", ".join(
+                    f"drone {drone_id}: {state[drone_id].name}"
+                    for drone_id in state
+                ),
+            )
+            for hub in [
+                hub for hub in self.map.hubs if 0 <= distances[hub] <= tick
+            ]:
+                for conn in self.map.adjacent[hub]:
+                    neighbor = conn.other(hub)
+                    if (
+                        distances[neighbor] == -1
+                        and state.nb_drones(neighbor) < neighbor.max_drones
+                    ):
+                        distances[neighbor] = (
+                            tick + neighbor.zone.movement_cost
+                        )
             tick += 1
         return distances
 
@@ -55,34 +72,40 @@ class Simulation:
         distances: dict[Hub, int] = self.get_distances()
         print(
             "distances:",
-            " ".join(f"{hub.name} {distances[hub]}" for hub in self.map.hubs),
+            ", ".join(f"{hub.name} {distances[hub]}" for hub in self.map.hubs),
         )
 
         hub: Hub = self.map.start_hub
         for tick in reversed(range(len(self.states))):
             self.states[tick][drone_id] = hub
             print(f"    drone: {drone_id}  tick: {tick}  hub: {hub.name}")
+            if (
+                hub.zone == Zone.RESTRICTED
+                and self.states[tick + 1][drone_id] != hub
+            ):
+                # print("        waiting!")
+                continue
             neighbors = [c.other(hub) for c in self.map.adjacent[hub]]
-            print(
-                "        neighbors:",
-                ", ".join(f"{n.name} ({distances[n]})" for n in neighbors),
-            )
+            # print(
+            #     "        neighbors:",
+            #     ", ".join(f"{n.name} ({distances[n]})" for n in neighbors),
+            # )
             next_hubs = [
                 neighbor
                 for neighbor in neighbors
-                if distances[neighbor] < distances[hub]
+                if 0 <= distances[neighbor] < distances[hub]
             ]
             if next_hubs:
                 hub = next_hubs[0]
-        # print("states:")
-        # for tick in range(len(self.states)):
-        #     print(
-        #         f"    {tick}:",
-        #         "  ".join(
-        #             f"{id}: {self.states[tick][id].name}"
-        #             for id in range(len(self.states[tick]))
-        #         ),
-        #     )
+        print("states:")
+        for tick in range(len(self.states)):
+            print(
+                f"    {tick}:",
+                "  ".join(
+                    f"{id}: {self.states[tick][id].name}"
+                    for id in self.states[tick]
+                ),
+            )
 
     def plan_moves(self) -> None:
         for drone_id in reversed(range(self.map.nb_drones)):
