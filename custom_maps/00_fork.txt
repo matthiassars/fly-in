@@ -1,4 +1,4 @@
-nb_drones: 8
+nb_drones: 4
 
 start_hub: start 0 0 [color=#005f00]
 hub: top 2 1 [color=#00001f]

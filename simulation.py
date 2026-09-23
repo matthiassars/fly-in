@@ -35,9 +35,9 @@ class Simulation:
     def get_distances(self) -> dict[Hub, int]:
         distances: dict[Hub, int] = {hub: -1 for hub in self.map.hubs}
         distances[self.map.end_hub] = 0
-        tick: int = 1
+        tick: int = 0
         while distances[self.map.start_hub] == -1:
-            state = self.get_state(tick)
+            state = self.get_state(tick + 1)
             for hub in self.map.hubs:
                 if distances[hub] != -1:
                     for conn in self.map.adjacent[hub]:
@@ -46,7 +46,7 @@ class Simulation:
                             distances[neighbor] == -1
                             and state.nb_drones(neighbor) < neighbor.max_drones
                         ):
-                            distances[neighbor] = tick
+                            distances[neighbor] = tick + hub.zone.movement_cost
             tick += 1
         return distances
 
@@ -62,12 +62,19 @@ class Simulation:
         for tick in reversed(range(len(self.states))):
             self.states[tick][drone_id] = hub
             print(f"    drone: {drone_id}  tick: {tick}  hub: {hub.name}")
-            if distances[hub] == tick and tick > 0:
-                neighbors = [c.other(hub) for c in self.map.adjacent[hub]]
-                hub = next(
-                    hub for hub in neighbors if 0 <= distances[hub] < tick
-                )
-        print("states:")
+            neighbors = [c.other(hub) for c in self.map.adjacent[hub]]
+            print(
+                "        neighbors:",
+                ", ".join(f"{n.name} ({distances[n]})" for n in neighbors),
+            )
+            next_hubs = [
+                neighbor
+                for neighbor in neighbors
+                if distances[neighbor] < distances[hub]
+            ]
+            if next_hubs:
+                hub = next_hubs[0]
+        # print("states:")
         # for tick in range(len(self.states)):
         #     print(
         #         f"    {tick}:",
