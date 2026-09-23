@@ -77,8 +77,8 @@ class Animation(manim.Scene):
                 .set_color(h.color).shift(manim.RIGHT * h.x + manim.UP * h.y)
             )
             map_mobj.append(
-                manim.Text(wrap(h.name, 11), weight=manim.BOLD)
-                .scale(0.25)
+                manim.Text(wrap(h.name, 12), weight=manim.BOLD)
+                .scale(0.2)
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
                 .set_color("#ffffff" if is_dark(h.color) else "#000000")
             )
@@ -105,7 +105,7 @@ class Animation(manim.Scene):
             .set_color("#ffff7f")
             .shift(
                 manim.RIGHT * (self.map.min_x - 0.4)
-                + manim.UP * (self.map.min_y - 0.4)
+                + manim.UP * (self.map.max_y + 0.4)
             )
         )
 
@@ -120,11 +120,7 @@ class Animation(manim.Scene):
                 pos = drone_pos(self.sim.moves[tick][drone_id], drone_id)
                 animations.append(
                     drone_mobj[drone_id]
-                    .animate(
-                        path_arc=arc_angle(
-                            curr_pos[0], curr_pos[1], pos[0], pos[1]
-                        )
-                    )
+                    .animate(path_arc=arc_angle(*curr_pos[:2], *pos[:2]))
                     .move_to(pos)
                 )
             animations.append(counter.animate.set_value(tick + 1))
