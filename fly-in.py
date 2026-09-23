@@ -23,6 +23,9 @@ if __name__ == "__main__":
 
     sim.print_moves()
 
+    pixel_width: int = 1280
+    pixel_height: int = round(pixel_width * map.height / map.width / 2) * 2
+
     with manim.tempconfig(
         {
             # "renderer": "opengl",
@@ -32,8 +35,8 @@ if __name__ == "__main__":
             # "progress_bar": "none",
             "frame_width": map.width,
             "frame_height": map.height,
-            "pixel_width": 200 * map.width,
-            "pixel_height": 200 * map.height,
+            "pixel_width": pixel_width,
+            "pixel_height": pixel_height,
             "samples": 16,
             "fullscreen": True,
             "media_dir": "./media",

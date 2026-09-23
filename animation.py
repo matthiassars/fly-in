@@ -36,6 +36,9 @@ class Animation(manim.Scene):
             y = hub.y + random.uniform(-d, d)
             return manim.RIGHT * x + manim.UP * y
 
+        def arc_angle(x1: float, y1: float, x2: float, y2: float) -> float:
+            return clip((x1 - x2) * (y1 + y2) * 2.0, -1.0, 1.0)
+
         self.camera.frame_center = (
             self.map.center_x * manim.RIGHT + self.map.center_y * manim.UP
         )
@@ -51,14 +54,10 @@ class Animation(manim.Scene):
             start = [c.hubs[0].x, c.hubs[0].y, 0]
             end = [c.hubs[1].x, c.hubs[1].y, 0]
             stroke_width = 2 if c.capacity <= 1 else 8
-            angle = clip(
-                (c.hubs[0].x - c.hubs[1].x)
-                * (c.hubs[0].y + c.hubs[1].y)
-                * 2.0,
-                -1.0,
-                1.0,
+            angle = arc_angle(
+                c.hubs[0].x, c.hubs[0].y, c.hubs[1].x, c.hubs[1].y
             )
-            if False:  # abs(angle) < 1e-9:
+            if abs(angle) < 1e-6:
                 arc = manim.Line(
                     start=start, end=end, stroke_width=stroke_width
                 )
@@ -117,12 +116,16 @@ class Animation(manim.Scene):
         for tick in range(len(self.sim.moves)):
             animations = []
             for drone_id in self.sim.moves[tick]:
+                curr_pos = drone_mobj[drone_id].get_center()
+                pos = drone_pos(self.sim.moves[tick][drone_id], drone_id)
                 animations.append(
                     drone_mobj[drone_id]
-                    .animate(path_arc=random.uniform(-1.0, 1.0))
-                    .move_to(
-                        drone_pos(self.sim.moves[tick][drone_id], drone_id)
+                    .animate(
+                        path_arc=arc_angle(
+                            curr_pos[0], curr_pos[1], pos[0], pos[1]
+                        )
                     )
+                    .move_to(pos)
                 )
             animations.append(counter.animate.set_value(tick + 1))
             if animations:

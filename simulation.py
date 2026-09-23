@@ -21,7 +21,7 @@ class Simulation:
             print(
                 " ".join(
                     [
-                        f"D{drone_id}-{moves[drone_id].name}"
+                        f"D{drone_id + 1}-{moves[drone_id].name}"
                         for drone_id in moves
                     ]
                 )
