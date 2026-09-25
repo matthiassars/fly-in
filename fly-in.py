@@ -22,6 +22,7 @@ if __name__ == "__main__":
     sim = Simulation(map)
 
     sim.print_moves()
+    print(len(sim.moves), "moves")
 
     pixel_width: int = 1280
     pixel_height: int = round(pixel_width * map.height / map.width / 2) * 2

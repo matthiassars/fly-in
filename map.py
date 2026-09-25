@@ -1,8 +1,10 @@
 from enum import Enum
-from typing import Optional
+from typing import Protocol
 from itertools import count
 from collections import defaultdict
 from math import inf
+
+from color_util import colors_str
 
 
 class Zone(Enum):
@@ -10,15 +12,6 @@ class Zone(Enum):
     BLOCKED = "blocked"
     RESTRICTED = "restricted"
     PRIORITY = "priority"
-
-    @property
-    def movement_cost(self) -> Optional[int]:
-        return {
-            Zone.NORMAL: 1,
-            Zone.PRIORITY: 1,
-            Zone.RESTRICTED: 2,
-            Zone.BLOCKED: None,
-        }[self]
 
 
 class Hub:
@@ -41,7 +34,9 @@ class Hub:
         self.color = color
         self.max_drones = 0 if zone == Zone.BLOCKED else max_drones
 
-    def __eq__(self, other: "Hub") -> bool:
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Hub):
+            return NotImplemented
         return self.id == other.id
 
     def __lt__(self, other: "Hub") -> bool:
@@ -50,13 +45,19 @@ class Hub:
     def __hash__(self) -> int:
         return hash(self.id)
 
+    @property
+    def color_name(self) -> str:
+        return colors_str(self.name, self.color)
+
 
 class Connection:
     def __init__(self, hub1: Hub, hub2: Hub, capacity: int = 1) -> None:
         self.hubs: tuple[Hub, Hub] = tuple(sorted((hub1, hub2)))
         self.capacity: int = capacity
 
-    def __eq__(self, other: "Connection") -> bool:
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Connection):
+            return NotImplemented
         return self.hubs == other.hubs
 
     def __hash__(self) -> int:
@@ -68,6 +69,22 @@ class Connection:
         elif hub == self.hubs[1]:
             return self.hubs[0]
 
+    @property
+    def name(self) -> str:
+        return f"{self.hubs[0].name}-{self.hubs[1].name}"
+
+    @property
+    def color_name(self) -> str:
+        return f"{self.hubs[0].color_name}-{self.hubs[1].color_name}"
+
+
+class HubConnection(Protocol):
+    @property
+    def name(self) -> str: ...
+
+    @property
+    def color_name(self) -> str: ...
+
 
 class Map:
     def __init__(self) -> None:
@@ -77,12 +94,16 @@ class Map:
         self.hubs: list[Hub] = []
         self.connections: list[Connection] = []
         self.adjacent: defaultdict[Hub, list[Connection]] = defaultdict(list)
+        self.neighbors: defaultdict[Hub, list[Hub]] = defaultdict(list)
 
     def find_hub(self, hub_name: str) -> Hub:
         try:
             return next((hub for hub in self.hubs if hub.name == hub_name))
         except StopIteration:
             raise ValueError(f"No hub with name {hub_name!r}")
+
+    def add_hub(self, hub: Hub) -> None:
+        self.hubs.append(hub)
 
     def add_start_hub(self, hub: Hub) -> None:
         self.hubs.append(hub)
@@ -103,6 +124,15 @@ class Map:
         self.connections.append(conn)
         self.adjacent[hub1].append(conn)
         self.adjacent[hub2].append(conn)
+        self.neighbors[hub1].append(hub2)
+        self.neighbors[hub2].append(hub1)
+
+    def get_connection(self, hub1: Hub, hub2: Hub) -> Connection:
+        return next(
+            conn
+            for conn in self.connections
+            if (hub1, hub2) == conn.hubs or (hub2, hub1) == conn.hubs
+        )
 
     @property
     def min_x(self) -> int:

@@ -1,0 +1,11 @@
+nb_drones: 2
+
+start_hub: start 0 0 [color=#005f00]
+hub: restricted0 1 0 [color=#7f0000 zone=restricted]
+hub: restricted1 2 0 [color=#7f0000 zone=restricted]
+end_hub: goal 3 0 [color=rainbow]
+
+connection: start-restricted0
+connection: restricted0-restricted1
+connection: restricted1-goal
+

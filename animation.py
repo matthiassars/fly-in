@@ -5,7 +5,7 @@ from numpy import clip
 
 import manim
 
-from map import Hub, Map
+from map import Zone, Hub, Map
 from simulation import Simulation
 from color_util import is_dark
 
@@ -31,7 +31,7 @@ class Animation(manim.Scene):
             return fill(sub(breakable, " ", text), width).replace(" ", "")
 
         def drone_pos(hub: Hub, drone_id: int):
-            d = hub_size(hub) / 2 - DRONE_R
+            d = hub_size(hub) * 0.4 - DRONE_R
             x = hub.x + random.uniform(-d, d)
             y = hub.y + random.uniform(-d, d)
             return manim.RIGHT * x + manim.UP * y
@@ -48,8 +48,7 @@ class Animation(manim.Scene):
 
         manim.Text.set_default(font_size=36, font="Monospace")
 
-        map_mobj: list[manim.Mobject] = []
-
+        conn_mobj: list[manim.Mobject] = []
         for c in self.map.connections:
             start = [c.hubs[0].x, c.hubs[0].y, 0]
             end = [c.hubs[1].x, c.hubs[1].y, 0]
@@ -68,20 +67,22 @@ class Animation(manim.Scene):
                     stroke_width=stroke_width,
                     angle=angle,
                 )
-            map_mobj.append(arc)
+            conn_mobj.append(arc)
 
+        hub_mobj: list[manim.Mobject] = []
         for h in self.sim.map.hubs:
-            map_mobj.append(
+            square_mobj = (
                 manim.Square(side_length=hub_size(h), fill_opacity=1)
                 # .set_sheen_direction(manim.DOWN)
                 .set_color(h.color).shift(manim.RIGHT * h.x + manim.UP * h.y)
             )
-            map_mobj.append(
+            label_mobj = (
                 manim.Text(wrap(h.name, 12), weight=manim.BOLD)
                 .scale(0.2)
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
                 .set_color("#ffffff" if is_dark(h.color) else "#000000")
             )
+            hub_mobj.append(manim.VGroup([square_mobj, label_mobj]))
 
         drone_mobj: list[manim.Mobject] = []
         for drone_id in range(self.map.nb_drones):
@@ -109,22 +110,46 @@ class Animation(manim.Scene):
             )
         )
 
-        self.add(*map_mobj)
+        self.add(*conn_mobj)
+        self.add(*hub_mobj)
         self.add(*drone_mobj)
-        self.add(counter)
 
-        for tick in range(len(self.sim.moves)):
+        successions = []
+        for drone_id in range(self.map.nb_drones):
             animations = []
-            for drone_id in self.sim.moves[tick]:
-                curr_pos = drone_mobj[drone_id].get_center()
-                pos = drone_pos(self.sim.moves[tick][drone_id], drone_id)
-                animations.append(
-                    drone_mobj[drone_id]
-                    .animate(path_arc=arc_angle(*curr_pos[:2], *pos[:2]))
-                    .move_to(pos)
-                )
-            animations.append(counter.animate.set_value(tick + 1))
-            if animations:
-                self.play(*animations, run_time=1)
-
+            for tick in range(len(self.sim.moves)):
+                if drone_id in self.sim.moves[tick]:
+                    hub = self.sim.moves[tick][drone_id]
+                    if isinstance(hub, Hub):
+                        curr_pos = drone_mobj[drone_id].get_center()
+                        pos = drone_pos(hub, drone_id)
+                        angle = arc_angle(*curr_pos[:2], *pos[:2])
+                        animations.append(
+                            manim.ApplyMethod(
+                                drone_mobj[drone_id].move_to,
+                                pos,
+                                run_time=(
+                                    2 if hub.zone == Zone.RESTRICTED else 1
+                                ),
+                                path_arc=angle,
+                                # rate_func=manim.linear,
+                            )
+                        )
+                else:
+                    animations.append(manim.Wait(run_time=1))
+            successions.append(manim.Succession(*animations))
+        # for tick in range(len(self.sim.moves)):
+        #     animations = []
+        #     for drone_id in self.sim.moves[tick]:
+        #         curr_pos = drone_mobj[drone_id].get_center()
+        #         pos = drone_pos(self.sim.moves[tick][drone_id], drone_id)
+        #         animations.append(
+        #             drone_mobj[drone_id]
+        #             .animate(path_arc=arc_angle(*curr_pos[:2], *pos[:2]))
+        #             .move_to(pos)
+        #         )
+        #     animations.append(counter.animate.set_value(tick + 1))
+        #     if animations:
+        #         self.play(*animations, run_time=1)
+        self.play(*successions)
         self.wait()
