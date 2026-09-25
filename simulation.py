@@ -105,11 +105,15 @@ class Simulation:
             #     ", ".join(f"{n.name} ({distances[n]})" for n in neighbors),
             # )
             if isinstance(hub_conn, Hub):
-                next_hubs: list[Hub] = [
+                candidate_hubs: list[Hub] = [
                     neighbor
                     for neighbor in self.map.neighbors[hub_conn]
                     if 0 <= distances[neighbor] < distances[hub_conn]
                 ]
+                priority_hubs: list[Hub] = [
+                    hub for hub in candidate_hubs if hub.zone == Zone.PRIORITY
+                ]
+                next_hubs = priority_hubs or candidate_hubs
                 if next_hubs:
                     if next_hubs[0].zone == Zone.RESTRICTED:
                         hub_conn = next(
@@ -119,7 +123,7 @@ class Simulation:
                         )
                     else:
                         hub_conn = next_hubs[0]
-            elif isinstance(hub_conn, Connection):
+            else:
                 prev_hub: Hub = self.states[tick + 1][drone_id]
                 hub_conn = hub_conn.other(prev_hub)
         # print("states:")
