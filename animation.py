@@ -6,20 +6,20 @@ from numpy import clip
 import manim
 
 from map import Zone, Hub, Map
-from simulation import Simulation
+from simulation import Moves
 
 DRONE_R: float = 0.1
 
 
 class Animation(manim.Scene):
-    def __init__(self, sim: Simulation):
+    def __init__(self, map: Map, moves: Moves):
         super().__init__()
-        self.sim: Simulation = sim
-        self.map: Map = sim.map
+        self.map = map
+        self.moves = moves
 
     def construct(self) -> None:
         def hub_size(hub: Hub) -> float:
-            if hub == self.sim.map.start_hub or hub == self.sim.map.end_hub:
+            if hub == self.map.start_hub or hub == self.map.end_hub:
                 return 1
             return 0.75 if hub.max_drones <= 1 else 0.85
 
@@ -69,7 +69,7 @@ class Animation(manim.Scene):
             conn_mobj.append(arc)
 
         hub_mobj: list[manim.Mobject] = []
-        for h in self.sim.map.hubs:
+        for h in self.map.hubs:
             square_mobj = (
                 manim.Square(side_length=hub_size(h), fill_opacity=1)
                 # .set_sheen_direction(manim.DOWN)
@@ -87,7 +87,7 @@ class Animation(manim.Scene):
 
         drone_mobj: list[manim.Mobject] = []
         for drone_id in range(self.map.nb_drones):
-            pos = drone_pos(self.sim.map.start_hub, drone_id)
+            pos = drone_pos(self.map.start_hub, drone_id)
             circle_mobj = (
                 manim.Circle(radius=DRONE_R, fill_opacity=1)
                 .set_color("#7f7f7f")
@@ -118,9 +118,9 @@ class Animation(manim.Scene):
         successions = []
         for drone_id in range(self.map.nb_drones):
             animations = []
-            for tick in range(len(self.sim.moves)):
-                if drone_id in self.sim.moves[tick]:
-                    hub = self.sim.moves[tick][drone_id]
+            for tick in range(len(self.moves)):
+                if drone_id in self.moves[tick]:
+                    hub = self.moves[tick][drone_id]
                     if isinstance(hub, Hub):
                         curr_pos = drone_mobj[drone_id].get_center()
                         pos = drone_pos(hub, drone_id)
@@ -139,11 +139,11 @@ class Animation(manim.Scene):
                 else:
                     animations.append(manim.Wait(run_time=1))
             successions.append(manim.Succession(*animations))
-        # for tick in range(len(self.sim.moves)):
+        # for tick in range(len(self.moves)):
         #     animations = []
-        #     for drone_id in self.sim.moves[tick]:
+        #     for drone_id in self.moves[tick]:
         #         curr_pos = drone_mobj[drone_id].get_center()
-        #         pos = drone_pos(self.sim.moves[tick][drone_id], drone_id)
+        #         pos = drone_pos(self.moves[tick][drone_id], drone_id)
         #         animations.append(
         #             drone_mobj[drone_id]
         #             .animate(path_arc=arc_angle(*curr_pos[:2], *pos[:2]))

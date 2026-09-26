@@ -21,7 +21,7 @@ if __name__ == "__main__":
     map = config.map
     sim = Simulation(map)
 
-    sim.print_moves()
+    sim.moves.print_moves()
     print(len(sim.moves), "moves")
 
     pixel_width: int = 1280
@@ -46,7 +46,7 @@ if __name__ == "__main__":
             "custom_folders": True,
         }
     ):
-        scene = Animation(sim)
+        scene = Animation(map, sim.moves)
         scene.render()
 
     # except Exception as e:

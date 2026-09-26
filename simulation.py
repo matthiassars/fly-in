@@ -1,4 +1,4 @@
-from typing import Dict
+from typing import Dict, List
 from copy import deepcopy
 
 
@@ -10,15 +10,9 @@ class State(Dict[int, HubConnection]):
         return sum(self[drone_id] == hub_conn for drone_id in self)
 
 
-class Simulation:
-    def __init__(self, map: Map) -> None:
-        self.map = map
-        self.states: list[State] = [State()]
-        self.moves: list[State] = []
-        self.plan_moves()
-
+class Moves(List[State]):
     def print_moves(self) -> None:
-        for moves in self.moves:
+        for moves in self:
             print(
                 " ".join(
                     [
@@ -27,6 +21,14 @@ class Simulation:
                     ]
                 )
             )
+
+
+class Simulation:
+    def __init__(self, map: Map) -> None:
+        self.map = map
+        self.states = Moves([State()])
+        self.moves = Moves([])
+        self.plan_moves()
 
     def get_state(self, tick: int) -> State:
         while tick >= len(self.states):
