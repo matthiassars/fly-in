@@ -1,7 +1,7 @@
 from map import Zone, Hub, Map
 from io import TextIOWrapper
 
-from color_util import resolve_color
+from color import Colors
 
 
 class Config:
@@ -31,7 +31,7 @@ class Config:
         y = int(parts[2])
         metadata = Config.parse_metadata(parts[3]) if len(parts) > 3 else {}
         zone = Zone(metadata.get("zone", "normal"))
-        color = resolve_color(metadata.get("color", "#ffffff"))
+        color = Colors(metadata.get("color", "#ffffff"))
         max_drones = int(metadata.get("max_drones", "1"))
         return Hub(name, x, y, zone, color, max_drones)
 

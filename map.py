@@ -4,7 +4,7 @@ from itertools import count
 from collections import defaultdict
 from math import inf
 
-from color_util import colors_str
+from color import Colors
 
 
 class Zone(Enum):
@@ -23,7 +23,7 @@ class Hub:
         x: int,
         y: int,
         zone: Zone,
-        color: list[str],
+        color: Colors,
         max_drones: int,
     ) -> None:
         self.id = next(Hub._id_counter)
@@ -47,7 +47,7 @@ class Hub:
 
     @property
     def color_name(self) -> str:
-        return colors_str(self.name, self.color)
+        return self.color.str(self.name)
 
 
 class Connection:

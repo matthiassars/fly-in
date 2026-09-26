@@ -7,7 +7,6 @@ import manim
 
 from map import Zone, Hub, Map
 from simulation import Simulation
-from color_util import is_dark
 
 DRONE_R: float = 0.1
 
@@ -74,13 +73,15 @@ class Animation(manim.Scene):
             square_mobj = (
                 manim.Square(side_length=hub_size(h), fill_opacity=1)
                 # .set_sheen_direction(manim.DOWN)
-                .set_color(h.color).shift(manim.RIGHT * h.x + manim.UP * h.y)
+                .set_color(h.color.hex).shift(
+                    manim.RIGHT * h.x + manim.UP * h.y
+                )
             )
             label_mobj = (
                 manim.Text(wrap(h.name, 12), weight=manim.BOLD)
                 .scale(0.2)
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
-                .set_color("#ffffff" if is_dark(h.color) else "#000000")
+                .set_color("#ffffff" if h.color.is_dark else "#000000")
             )
             hub_mobj.append(manim.VGroup([square_mobj, label_mobj]))
 
