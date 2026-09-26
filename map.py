@@ -78,7 +78,7 @@ class Connection:
         return f"{self.hubs[0].color_name}-{self.hubs[1].color_name}"
 
 
-class HubConnection(Protocol):
+class Location(Protocol):
     @property
     def name(self) -> str: ...
 

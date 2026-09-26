@@ -2,12 +2,12 @@ from typing import Dict, List
 from copy import deepcopy
 
 
-from map import Zone, Hub, Connection, HubConnection, Map
+from map import Zone, Hub, Connection, Location, Map
 
 
-class State(Dict[int, HubConnection]):
-    def nb_drones(self, hub_conn: HubConnection) -> int:
-        return sum(self[drone_id] == hub_conn for drone_id in self)
+class State(Dict[int, Location]):
+    def nb_drones(self, loc: Location) -> int:
+        return sum(self[drone_id] == loc for drone_id in self)
 
 
 class Moves(List[State]):
@@ -35,14 +35,14 @@ class Simulation:
             self.states.append(deepcopy(self.states[-1]))
         return self.states[tick]
 
-    def nb_drones(self, tick: int, hub_conn: HubConnection) -> int:
+    def nb_drones(self, tick: int, loc: Location) -> int:
         if tick >= len(self.states):
             return 0
-        n = self.states[tick].nb_drones(hub_conn)
-        if isinstance(hub_conn, Hub):
+        n = self.states[tick].nb_drones(loc)
+        if isinstance(loc, Hub):
             n += sum(
                 self.states[tick].nb_drones(conn)
-                for conn in self.map.adjacent[hub_conn]
+                for conn in self.map.adjacent[loc]
             )
         return n
 
@@ -98,19 +98,19 @@ class Simulation:
         #     ", ".join(f"{hub.name} {distances[hub]}" for hub in self.map.hubs),
         # )
 
-        hub_conn: HubConnection = self.map.start_hub
+        loc: Location = self.map.start_hub
         for tick in reversed(range(len(self.states))):
-            self.states[tick][drone_id] = hub_conn
+            self.states[tick][drone_id] = loc
             # print(f"    drone: {drone_id}  tick: {tick}  hub: {hub.name}")
             # print(
             #     "        neighbors:",
             #     ", ".join(f"{n.name} ({distances[n]})" for n in neighbors),
             # )
-            if isinstance(hub_conn, Hub):
+            if isinstance(loc, Hub):
                 candidate_hubs: list[Hub] = [
                     neighbor
-                    for neighbor in self.map.neighbors[hub_conn]
-                    if 0 <= distances[neighbor] < distances[hub_conn]
+                    for neighbor in self.map.neighbors[loc]
+                    if 0 <= distances[neighbor] < distances[loc]
                 ]
                 priority_hubs: list[Hub] = [
                     hub for hub in candidate_hubs if hub.zone == Zone.PRIORITY
@@ -118,16 +118,16 @@ class Simulation:
                 next_hubs = priority_hubs or candidate_hubs
                 if next_hubs:
                     if next_hubs[0].zone == Zone.RESTRICTED:
-                        hub_conn = next(
+                        loc = next(
                             conn
-                            for conn in self.map.adjacent[hub_conn]
-                            if conn.other(hub_conn) == next_hubs[0]
+                            for conn in self.map.adjacent[loc]
+                            if conn.other(loc) == next_hubs[0]
                         )
                     else:
-                        hub_conn = next_hubs[0]
+                        loc = next_hubs[0]
             else:
                 prev_hub: Hub = self.states[tick + 1][drone_id]
-                hub_conn = hub_conn.other(prev_hub)
+                loc = loc.other(prev_hub)
         # print("states:")
         # for tick in range(len(self.states)):
         #     print(
@@ -155,8 +155,8 @@ class Simulation:
             self.moves.append(
                 State(
                     {
-                        drone_id: hub_conn
-                        for drone_id, hub_conn in self.states[tick].items()
+                        drone_id: loc
+                        for drone_id, loc in self.states[tick].items()
                         if self.states[tick - 1][drone_id]
                         != self.states[tick][drone_id]
                     }
