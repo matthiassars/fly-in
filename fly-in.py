@@ -12,15 +12,15 @@ from simulation import Simulation
 from animation import Animation
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Do something with a file.")
-    parser.add_argument("file", help="Path to the input file")
+    parser = argparse.ArgumentParser(description="Find drone routes for the given map file. See README.md for more details.")
+    parser.add_argument("file_path", help="path to the map file")
     parser.add_argument(
-        "-v", "--video", action="store_true", help="Enable video output"
+        "-v", "--video", action="store_true", help="enable MP4 video output"
     )
     args = parser.parse_args()
 
     # try:
-    with open(args.file, "r") as file:
+    with open(args.file_path, "r") as file:
         config = Config(file)
 
     map = config.map
@@ -45,7 +45,7 @@ if __name__ == "__main__":
                 "fullscreen": True,
                 "media_dir": "./media",
                 "video_dir": "./media",
-                "output_file": pathlib.Path(args.file).stem + ".mp4",
+                "output_file": pathlib.Path(args.file_path).stem + ".mp4",
                 "custom_folders": True,
             }
         ):
