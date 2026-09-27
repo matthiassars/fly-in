@@ -3,11 +3,10 @@
 import sys
 import pathlib
 import logging
-
-
-import manim
 from rich.console import Console
 from rich.logging import RichHandler
+
+import manim
 
 from config import Config
 from simulation import Simulation
