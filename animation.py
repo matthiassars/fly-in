@@ -1,7 +1,6 @@
 from re import sub
 from textwrap import fill
 import random
-from math import log2
 from numpy import clip
 
 import manim
@@ -31,13 +30,18 @@ class Animation(manim.Scene):
             return fill(sub(breakable, " ", text), width).replace(" ", "")
 
         def drone_pos(hub: Hub, drone_id: int):
-            d = hub_size(hub) * 0.4 - DRONE_R
+            d = (
+                hub_size(hub) * 0.5 - DRONE_R
+                if hub in (self.map.start_hub, self.map.end_hub)
+                else DRONE_R
+            )
             x = hub.x + random.uniform(-d, d)
             y = hub.y + random.uniform(-d, d)
             return manim.RIGHT * x + manim.UP * y
 
         def arc_angle(x1: float, y1: float, x2: float, y2: float) -> float:
-            return clip((x1 - x2) * (y1 + y2) * 2.0, -1.0, 1.0)
+            angle = clip((x1 - x2) * (y1 + y2), -1.0, 1.0)
+            return angle
 
         self.camera.frame_center = (
             self.map.center_x * manim.RIGHT + self.map.center_y * manim.UP
@@ -86,7 +90,7 @@ class Animation(manim.Scene):
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
                 .set_color("#ffffff" if h.color.is_dark else "#000000")
             )
-            hub_mobj.append(manim.VGroup([square_mobj, label_mobj]))
+            hub_mobj.append(manim.VGroup(square_mobj, label_mobj))
 
         drone_mobj: list[manim.Mobject] = []
         for drone_id in range(self.map.nb_drones):
@@ -102,7 +106,7 @@ class Animation(manim.Scene):
                 .shift(pos)
                 .set_color("#000000")
             )
-            drone_mobj.append(manim.VGroup([circle_mobj, label_mobj]))
+            drone_mobj.append(manim.VGroup(circle_mobj, label_mobj))
 
         counter = (
             manim.Integer(0, mob_class=manim.Text)
@@ -121,11 +125,11 @@ class Animation(manim.Scene):
         successions = []
         for drone_id in range(self.map.nb_drones):
             animations = []
+            curr_pos = drone_pos(self.map.start_hub, drone_id)
             for tick in range(len(self.moves)):
                 if drone_id in self.moves[tick]:
                     hub = self.moves[tick][drone_id]
                     if isinstance(hub, Hub):
-                        curr_pos = drone_mobj[drone_id].get_center()
                         pos = drone_pos(hub, drone_id)
                         angle = arc_angle(*curr_pos[:2], *pos[:2])
                         animations.append(
@@ -139,6 +143,7 @@ class Animation(manim.Scene):
                                 # rate_func=manim.linear,
                             )
                         )
+                        curr_pos = pos
                 else:
                     animations.append(manim.Wait(run_time=1))
             successions.append(manim.Succession(*animations))
