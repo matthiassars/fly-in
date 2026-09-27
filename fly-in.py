@@ -2,8 +2,12 @@
 
 import sys
 import pathlib
+import logging
+
 
 import manim
+from rich.console import Console
+from rich.logging import RichHandler
 
 from config import Config
 from simulation import Simulation
@@ -22,10 +26,12 @@ if __name__ == "__main__":
     sim = Simulation(map)
 
     sim.moves.print_moves()
-    print(len(sim.moves), "moves")
 
     pixel_width: int = 1280
     pixel_height: int = round(pixel_width * map.height / map.width / 2) * 2
+
+    manim.logger.handlers.clear()
+    manim.logger.addHandler(RichHandler(console=Console(stderr=True)))
 
     with manim.tempconfig(
         {
