@@ -1,6 +1,6 @@
 from typing import Dict, List
 from copy import deepcopy
-
+from functools import singledispatchmethod
 
 from map import Zone, Hub, Connection, Location, Map
 
@@ -35,29 +35,60 @@ class Simulation:
             self.states.append(deepcopy(self.states[-1]))
         return self.states[tick]
 
-    def nb_drones(self, tick: int, loc: Location) -> int:
-        if tick >= len(self.states):
+    def on_connection(
+        self, conn: Connection, drone_id: int, tick: int
+    ) -> bool:
+        if self.states[tick][drone_id] == conn:
+            return True
+        if not 0 < tick < len(self.states):
+            return False
+        return (
+            self.states[tick - 1][drone_id] == conn.hubs[0]
+            and self.states[tick][drone_id] == conn.hubs[1]
+        ) or (
+            self.states[tick - 1][drone_id] == conn.hubs[1]
+            and self.states[tick][drone_id] == conn.hubs[0]
+        )
+
+    @singledispatchmethod
+    def nb_drones(self, loc, tick: int) -> int:
+        raise NotImplementedError
+
+    @nb_drones.register
+    def _(self, hub: Hub, tick: int) -> int:
+        if not 0 <= tick < len(self.states):
             return 0
-        n = self.states[tick].nb_drones(loc)
-        if isinstance(loc, Hub):
-            n += sum(
-                self.states[tick].nb_drones(conn)
-                for conn in self.map.adjacent[loc]
-            )
-        return n
+        return self.states[tick].nb_drones(hub)
 
-    def is_available(self, tick: int, hub: Hub, neighbor: Hub) -> bool:
-        conn = self.map.get_connection(hub, neighbor)
-
-        return self.nb_drones(tick + 1, neighbor) < neighbor.max_drones
-        # if neighbor.zone != Zone.RESTRICTED:
-        #     return self.nb_drones(tick + 1, neighbor) < neighbor.max_drones
-        # conn = self.map.get_connection(hub, neighbor)
-        # return (
-        #     self.nb_drones(tick + 1, conn) < conn.capacity
-        #     and self.nb_drones(tick + 1, neighbor) < neighbor.max_drones
-        #     and self.nb_drones(tick + 2, neighbor) < neighbor.max_drones
+    @nb_drones.register
+    def _(self, conn: Connection, tick: int) -> int:
+        if not 0 < tick < len(self.states):
+            return 0
+        # print(
+        #     f"      {tick} {conn.color_name}:",
+        #     "  ".join(
+        #         f"{drone_id} {self.on_connection(conn, drone_id, tick)}"
+        #         for drone_id in self.states[tick]
+        #     ),
         # )
+        return sum(
+            self.on_connection(conn, drone_id, tick)
+            for drone_id in self.states[tick]
+        )
+
+    def is_available(self, hub: Hub, neighbor: Hub, tick: int) -> bool:
+        conn = self.map.get_connection(hub, neighbor)
+        if neighbor.zone == Zone.RESTRICTED:
+            return (
+                self.nb_drones(conn, tick) < conn.capacity
+                and self.nb_drones(conn, tick + 1) < conn.capacity
+                and self.nb_drones(neighbor, tick + 1) < neighbor.max_drones
+                and self.nb_drones(neighbor, tick + 2) < neighbor.max_drones
+            )
+        return (
+            self.nb_drones(conn, tick + 1) < conn.capacity
+            and self.nb_drones(neighbor, tick + 1) < neighbor.max_drones
+        )
 
     def get_distances(self) -> dict[Hub, int]:
         distances: dict[Hub, int] = {hub: -1 for hub in self.map.hubs}
@@ -83,7 +114,7 @@ class Simulation:
             ]:
                 for neighbor in self.map.neighbors[hub]:
                     if distances[neighbor] == -1 and self.is_available(
-                        tick, hub, neighbor
+                        hub, neighbor, tick
                     ):
                         distances[neighbor] = tick + (
                             2 if neighbor.zone == Zone.RESTRICTED else 1
@@ -94,8 +125,10 @@ class Simulation:
     def add_drone(self, drone_id: int) -> None:
         distances: dict[Hub, int] = self.get_distances()
         # print(
-        #     f"drone {drone_id}  distances:",
-        #     ", ".join(f"{hub.name} {distances[hub]}" for hub in self.map.hubs),
+        #     f"drone {drone_id}  distances:\n" +
+        #     "\n".join(
+        #         f"    {hub.color_name} {distances[hub]}" for hub in self.map.hubs
+        #     ),
         # )
 
         loc: Location = self.map.start_hub

@@ -1,0 +1,11 @@
+nb_drones: 7
+
+start_hub: start 0 0 [color=#005f00]
+hub: hub0 1 -1 [color=#7f0000 max_drones=99]
+hub: hub1 1 1 [color=#7f0000 max_drones=99]
+end_hub: goal 2 0 [color=rainbow]
+
+connection: start-hub0 [max_link_capacity=2]
+connection: start-hub1
+connection: hub0-goal [max_link_capacity=2]
+connection: hub1-goal

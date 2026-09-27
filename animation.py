@@ -1,6 +1,7 @@
 from re import sub
 from textwrap import fill
 import random
+from math import log2
 from numpy import clip
 
 import manim
@@ -73,9 +74,11 @@ class Animation(manim.Scene):
             square_mobj = (
                 manim.Square(side_length=hub_size(h), fill_opacity=1)
                 # .set_sheen_direction(manim.DOWN)
-                .set_color(h.color.hex).shift(
-                    manim.RIGHT * h.x + manim.UP * h.y
+                .set_fill(h.color.hex)
+                .set_stroke(
+                    "#ff0000" if h.zone == Zone.RESTRICTED else h.color.hex
                 )
+                .shift(manim.RIGHT * h.x + manim.UP * h.y)
             )
             label_mobj = (
                 manim.Text(wrap(h.name, 12), weight=manim.BOLD)
