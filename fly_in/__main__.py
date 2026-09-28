@@ -52,7 +52,7 @@ if __name__ == "__main__":
         description="Find drone routes for the given map file. "
         "See README.md for more details."
     )
-    arg_parser.add_argument("file_path", help="path to the map file")
+    arg_parser.add_argument("map_path", help="path to the map file")
     arg_parser.add_argument(
         "-v", "--video", action="store_true", help="enable MP4 video output"
     )
