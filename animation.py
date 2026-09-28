@@ -30,11 +30,7 @@ class Animation(manim.Scene):
             return fill(sub(breakable, " ", text), width).replace(" ", "")
 
         def drone_pos(hub: Hub, drone_id: int):
-            d = (
-                hub_size(hub) * 0.5 - DRONE_R
-                if hub in (self.map.start_hub, self.map.end_hub)
-                else DRONE_R
-            )
+            d = (hub_size(hub) * 0.5 - DRONE_R) * (1 - 1 / hub.max_drones)
             x = hub.x + random.uniform(-d, d)
             y = hub.y + random.uniform(-d, d)
             return manim.RIGHT * x + manim.UP * y
