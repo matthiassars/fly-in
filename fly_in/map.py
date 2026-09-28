@@ -4,7 +4,7 @@ from itertools import count
 from collections import defaultdict
 from math import inf
 
-from color import Colors
+from .color import Colors
 
 
 class Zone(Enum):

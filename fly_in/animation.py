@@ -5,8 +5,8 @@ from numpy import clip
 
 import manim
 
-from map import Zone, Hub, Map
-from simulation import Moves
+from .map import Zone, Hub, Map
+from .simulation import Moves
 
 DRONE_R: float = 0.1
 
@@ -73,7 +73,7 @@ class Animation(manim.Scene):
         for h in self.map.hubs:
             square_mobj = (
                 manim.Square(side_length=hub_size(h), fill_opacity=1)
-                # .set_sheen_direction(manim.DOWN)
+                .set_sheen_direction(manim.DOWN)
                 .set_fill(h.color.hex)
                 .set_stroke(
                     ["#000000", "#ff0000"]

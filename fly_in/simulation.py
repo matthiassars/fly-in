@@ -2,7 +2,7 @@ from typing import Dict, List
 from copy import deepcopy
 from functools import singledispatchmethod
 
-from map import Zone, Hub, Connection, Location, Map
+from .map import Zone, Hub, Connection, Location, Map
 
 
 class State(Dict[int, Location]):

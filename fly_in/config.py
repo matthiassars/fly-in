@@ -1,7 +1,7 @@
-from map import Zone, Hub, Map
 from io import TextIOWrapper
 
-from color import Colors
+from .map import Zone, Hub, Map
+from .color import Colors
 
 
 class Config:

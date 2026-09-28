@@ -1,28 +1,28 @@
-APP_DIR	:=	fly_in
-APP		:=	fly_in.py
+PKG	=	fly_in
+MAP	?=
 
 install:
-	uv add manim
-	uv add webcolors
+	uv sync
 
 run:
-	uv run $(APP)
+	uv run -m $(PKG) $(MAP)
 
 debug:
+	uv run -m pdb -m $(PKG) $(MAP)
 
 clean:
 	find . -type d -name "__pycache__" -prune -exec rm -rf {} +
+	find . -type d -name ".venv" -prune -exec rm -rf {} +
 	rm -rf .mypy_cache
 	rm -rf .pytest_cache
-	rm -rf .venv
 	rm -rf media
 
 lint:
-	-flake8 $(APP_DIR)/*.py
-	mypy $(APP_DIR)/*.py --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	-flake8 $(PKG)
+	mypy $(PKG) --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 lint-strict:
-	-flake8 $(APP_DIR)/*.py
-	mypy $(APP_DIR)/*.py --strict
+	-flake8 $(PKG)
+	mypy $(PKG) --strict
 
-.PHONY: install run debug package clean lint lint-strict
+.PHONY: install run debug clean lint lint-strict
