@@ -42,7 +42,7 @@ def render_video() -> None:
         scene = Animation(map, sim.moves)
         scene.render()
         print(
-            f"Video file ready at 'media/{output_filename}.",
+            f"Video file ready at 'media/{output_filename}'.",
             file=sys.stderr,
         )
 
