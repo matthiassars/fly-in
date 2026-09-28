@@ -2,6 +2,8 @@
 
 # &#x1F681; Fly-in
 
+![](img/fly_in.gif)
+
 ## Description
 
 ## Instructions
