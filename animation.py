@@ -80,7 +80,9 @@ class Animation(manim.Scene):
                 # .set_sheen_direction(manim.DOWN)
                 .set_fill(h.color.hex)
                 .set_stroke(
-                    "#ff0000" if h.zone == Zone.RESTRICTED else h.color.hex
+                    ["#000000", "#ff0000"]
+                    if h.zone == Zone.RESTRICTED
+                    else h.color.hex
                 )
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
             )
