@@ -81,9 +81,7 @@ class Simulation:
         conn = self.map.get_connection(hub, neighbor)
         if neighbor.zone == Zone.RESTRICTED:
             return (
-                self.nb_drones(conn, tick) < conn.capacity
-                and self.nb_drones(conn, tick + 1) < conn.capacity
-                and self.nb_drones(neighbor, tick + 1) < neighbor.max_drones
+                self.nb_drones(conn, tick + 1) < conn.capacity
                 and self.nb_drones(neighbor, tick + 2) < neighbor.max_drones
             )
         return (
