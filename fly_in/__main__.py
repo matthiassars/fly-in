@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 
-import sys
+from sys import stderr
 from argparse import ArgumentParser
-import pathlib
-import warnings
+from pathlib import Path
+from warnings import filterwarnings
 
 
 from .config import Config
@@ -20,7 +20,7 @@ def render_video() -> None:
 
     pixel_width: int = 1280
     pixel_height: int = round(pixel_width * map.height / map.width / 2) * 2
-    output_filename = pathlib.Path(args.map_path).stem + ".mp4"
+    output_filename = Path(args.map_path).stem + ".mp4"
 
     manim.logger.handlers.clear()
     manim.logger.addHandler(RichHandler(console=Console(stderr=True)))
@@ -42,18 +42,22 @@ def render_video() -> None:
         scene.render()
         print(
             f"Video file ready at 'media/{output_filename}'.",
-            file=sys.stderr,
+            file=stderr,
         )
 
 
 if __name__ == "__main__":
-    arg_parser = ArgumentParser(prog=__package__,
+    arg_parser = ArgumentParser(
+        prog=__package__,
         description="Find drone routes for the given map file. "
-        "See README.md for more details."
+        "See README.md for more details.",
     )
     arg_parser.add_argument("map_path", help="path to the map file")
     arg_parser.add_argument(
-        "-n", "--no-video", action="store_true", help="disable MP4 video output"
+        "-n",
+        "--no-video",
+        action="store_true",
+        help="disable MP4 video output",
     )
     args = arg_parser.parse_args()
 
@@ -67,9 +71,7 @@ if __name__ == "__main__":
         sim.moves.print_moves()
 
         if not args.no_video:
-            warnings.filterwarnings(
-                "ignore", message="Couldn't find ffmpeg or avconv"
-            )
+            filterwarnings("ignore", message="Couldn't find ffmpeg or avconv")
             render_video()
 
     except Exception as e:
