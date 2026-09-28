@@ -1,9 +1,9 @@
 from re import sub
 from textwrap import fill
 import random
-from numpy import clip
 
 import manim
+from numpy import clip
 
 from .map import Zone, Hub, Map
 from .simulation import Moves
