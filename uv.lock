@@ -212,12 +212,14 @@ source = { virtual = "." }
 dependencies = [
     { name = "manim", version = "0.19.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "manim", version = "0.21.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "rich" },
     { name = "webcolors" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "manim", specifier = ">=0.19.1" },
+    { name = "rich", specifier = ">=15.0.0" },
     { name = "webcolors", specifier = ">=25.10.0" },
 ]
 
