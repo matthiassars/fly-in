@@ -1,26 +1,28 @@
-PYTHON			:=	python3
-PYTHON_FILES	:=	fly-in.py
-
-APP				:=	fly-in.py
+APP_DIR	:=	fly_in
+APP		:=	fly_in.py
 
 install:
+	uv add manim
+	uv add webcolors
 
 run:
-	$(PYTHON) $(APP) $(CONFIG)
+	uv run $(APP)
 
 debug:
-	$(PYTHON) -m pdb $(APP) $(CONFIG)
 
 clean:
 	find . -type d -name "__pycache__" -prune -exec rm -rf {} +
-	rm -rf .mypy_cache .pytest_cache build mazegen.egg-info
+	rm -rf .mypy_cache
+	rm -rf .pytest_cache
+	rm -rf .venv
+	rm -rf media
 
 lint:
-	-flake8 $(PYTHON_FILES)
-	mypy $(PYTHON_FILES) --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	-flake8 $(APP_DIR)/*.py
+	mypy $(APP_DIR)/*.py --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 lint-strict:
-	-flake8 $(PYTHON_FILES)
-	mypy $(PYTHON_FILES) --strict
+	-flake8 $(APP_DIR)/*.py
+	mypy $(APP_DIR)/*.py --strict
 
 .PHONY: install run debug package clean lint lint-strict
