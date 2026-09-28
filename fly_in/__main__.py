@@ -32,7 +32,6 @@ def render_video() -> None:
             "frame_height": map.height,
             "pixel_width": pixel_width,
             "pixel_height": pixel_height,
-            "samples": 16,
             "media_dir": "./media",
             "video_dir": "./media",
             "output_file": output_filename,
