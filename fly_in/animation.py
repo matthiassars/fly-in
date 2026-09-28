@@ -76,7 +76,7 @@ class Animation(manim.Scene):
                 .set_sheen_direction(manim.DOWN)
                 .set_fill(h.color.hex)
                 .set_stroke(
-                    ["#000000", "#ff0000"]
+                    ["#ff0000", "#000000"]
                     if h.zone == Zone.RESTRICTED
                     else h.color.hex
                 )
