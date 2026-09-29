@@ -119,10 +119,8 @@ class Simulation:
                             2 if neighbor.zone == Zone.RESTRICTED else 1
                         )
             if distances[self.map.start_hub] != -1:
-                break
+                return distances
             tick += 1
-        if distances[self.map.start_hub] != -1:
-            return distances
         raise Exception("No solution found")
 
     def add_drone(self, drone_id: int) -> None:
