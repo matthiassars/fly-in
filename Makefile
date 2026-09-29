@@ -1,4 +1,4 @@
-PKG	=	fly_in
+PKG	=	fly_in/
 MAP	?=
 
 install:

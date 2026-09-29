@@ -7,7 +7,6 @@ from warnings import filterwarnings
 from .config import Config
 from .simulation import Simulation
 
-
 if __name__ == "__main__":
     arg_parser = ArgumentParser(
         prog=__package__,
@@ -35,7 +34,9 @@ if __name__ == "__main__":
 
         if not args.no_video:
             filterwarnings("ignore", message="Couldn't find ffmpeg or avconv")
+
             from .animation import Animation
+
             Animation.render_video(map, moves, map_path)
 
     except Exception as e:
