@@ -101,17 +101,29 @@ class Map:
         try:
             return next((hub for hub in self.hubs if hub.name == hub_name))
         except StopIteration:
-            raise ValueError(f"No hub with name {hub_name!r}")
+            raise ValueError(f"no hub with name {hub_name!r}")
 
     def add_hub(self, hub: Hub) -> None:
+        if any(old_hub.name == hub.name for old_hub in self.hubs):
+            raise ValueError(f"multiple hubs with name {hub.name!r}")
         self.hubs.append(hub)
 
     def add_start_hub(self, hub: Hub) -> None:
+        if hasattr(self, "start_hub"):
+            raise ValueError(
+                "multiple start_hub definitions: "
+                f"{self.start_hub.name!r} and {hub.name!r}"
+            )
         self.hubs.append(hub)
         self.start_hub = hub
         hub.max_drones = inf
 
     def add_end_hub(self, hub: Hub) -> None:
+        if hasattr(self, "end_hub"):
+            raise ValueError(
+                "multiple end_hub definitions: "
+                f"{self.end_hub.name!r} and {hub.name!r}"
+            )
         self.hubs.append(hub)
         self.end_hub = hub
         hub.max_drones = inf

@@ -101,7 +101,7 @@ class Animation(manim.Scene):
             pos = drone_pos(self.map.start_hub, drone_id)
             circle_mobj = (
                 manim.Circle(radius=DRONE_R, fill_opacity=1)
-                .set_color("#8f8f6f")
+                .set_color("#9f9f6f")
                 .shift(pos)
             )
             label_mobj = (

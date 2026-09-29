@@ -86,7 +86,7 @@ class Simulation:
         distances: dict[Hub, int] = {hub: -1 for hub in self.map.hubs}
         distances[self.map.end_hub] = 0
         tick: int = 0
-        while any(distances[hub] == -1 for hub in self.map.hubs):
+        for _ in range(2 * len(self.map.hubs)):
             self.get_state(tick + 1)
             for hub in [
                 hub for hub in self.map.hubs if 0 <= distances[hub] <= tick

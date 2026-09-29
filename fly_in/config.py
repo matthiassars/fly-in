@@ -10,23 +10,20 @@ class Config:
 
         self.parse_file(file)
 
-        if self.map.nb_drones is None:
-            raise Exception("missing required field: nb_drones")
-        elif self.map.nb_drones < 0:
-            raise Exception(
-                "nb_drones must be a positive integer,",
-                f"got '{self.map.nb_drones}'",
-            )
-        for field in ["start_hub", "end_hub"]:
+        for field in ["nb_drones", "start_hub", "end_hub"]:
             if not hasattr(self.map, field):
                 raise Exception(f"missing required field: {field}")
+        if self.map.nb_drones < 0:
+            raise Exception(
+                "nb_drones must be a positive integer, "
+                f"got '{self.map.nb_drones}'"
+            )
 
     @staticmethod
     def parse_metadata(s: str) -> dict[str, str]:
         if not s.startswith("[") or not s.endswith("]"):
             raise Exception(f"malformed metadata: {s}")
-        s = s.strip("[]")
-        return dict(pair.split("=", 1) for pair in s.split())
+        return dict(pair.split("=", 1) for pair in s[1:-1])
 
     @staticmethod
     def parse_hub(s: str) -> Hub:
@@ -57,7 +54,7 @@ class Config:
             try:
                 self.parse_line(line)
             except Exception as e:
-                print(f"error parsing line {lineno}: {e}")
+                raise ValueError(f"error parsing line {lineno}: {e}")
 
     def parse_line(self, line: str) -> None:
         key, value = map(str.strip, line.split(":", 1))
@@ -71,7 +68,7 @@ class Config:
                 hub = Config.parse_hub(value)
                 self.map.add_end_hub(hub)
             case "hub":
-                self.map.hubs.append(Config.parse_hub(value))
+                self.map.add_hub(Config.parse_hub(value))
             case "connection":
                 self.map.add_connection(*Config.parse_connection(value))
             case _:
