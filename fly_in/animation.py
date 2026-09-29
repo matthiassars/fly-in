@@ -176,16 +176,20 @@ class Animation(manim.Scene):
         manim.logger.handlers.clear()
         manim.logger.addHandler(RichHandler(console=Console(stderr=True)))
 
-        with manim.tempconfig({
-            "verbosity": "ERROR",
-            "frame_width": map.width,
-            "frame_height": map.height,
-            "pixel_width": pixel_width,
-            "pixel_height": pixel_height,
-            "media_dir": "./media",
-            "video_dir": "./media",
-            "output_file": output_filename,
-            "custom_folders": True,
-        }):
+        with manim.tempconfig(
+            {
+                "verbosity": "ERROR",
+                "frame_width": map.width,
+                "frame_height": map.height,
+                "pixel_width": pixel_width,
+                "pixel_height": pixel_height,
+                "media_dir": "./media",
+                "video_dir": "./media",
+                "output_file": output_filename,
+                "custom_folders": True,
+            }
+        ):
             cls(map, moves).render()
-            print(f"Video file ready at 'media/{output_filename}'.", file=stderr)
+            print(
+                f"Video file ready at 'media/{output_filename}'.", file=stderr
+            )

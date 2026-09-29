@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
 
-from sys import stderr
 from argparse import ArgumentParser
-from pathlib import Path
 from warnings import filterwarnings
 
 
 from .config import Config
-from .map import Map
-from .simulation import Simulation, Moves
+from .simulation import Simulation
 
 
 if __name__ == "__main__":
