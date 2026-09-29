@@ -183,6 +183,7 @@ class Animation(manim.Scene):
                 "frame_height": map.height,
                 "pixel_width": pixel_width,
                 "pixel_height": pixel_height,
+                "frame_rate": 60,
                 "media_dir": "./media",
                 "video_dir": "./media",
                 "output_file": output_filename,
