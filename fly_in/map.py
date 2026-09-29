@@ -52,7 +52,9 @@ class Hub:
 
 class Connection:
     def __init__(self, hub1: Hub, hub2: Hub, capacity: int = 1) -> None:
-        self.hubs: tuple[Hub, Hub] = tuple(sorted((hub1, hub2)))
+        self.hubs: tuple[Hub, Hub] = (
+            (hub1, hub2) if hub1 < hub2 else (hub2, hub1)
+        )
         self.capacity: int = capacity
 
     def __eq__(self, other: object) -> bool:
@@ -68,6 +70,7 @@ class Connection:
             return self.hubs[1]
         elif hub == self.hubs[1]:
             return self.hubs[0]
+        raise Exception
 
     @property
     def name(self) -> str:

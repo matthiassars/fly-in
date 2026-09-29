@@ -52,7 +52,7 @@ class Simulation:
         )
 
     @singledispatchmethod
-    def nb_drones(self, loc, tick: int) -> int:
+    def nb_drones(self, loc: Location, tick: int) -> int:
         raise NotImplementedError
 
     @nb_drones.register
@@ -100,7 +100,7 @@ class Simulation:
             #         f"{hub.name} {distances[hub]}" for hub in self.map.hubs
             #     )
             # )
-            state = self.get_state(tick + 1)
+            self.get_state(tick + 1)
             # print(
             #     "state:",
             #     ", ".join(
@@ -123,12 +123,6 @@ class Simulation:
 
     def add_drone(self, drone_id: int) -> None:
         distances: dict[Hub, int] = self.get_distances()
-        # print(
-        #     f"drone {drone_id}  distances:\n" +
-        #     "\n".join(
-        #         f"    {hub.color_name} {distances[hub]}" for hub in self.map.hubs
-        #     ),
-        # )
 
         loc: Location = self.map.start_hub
         for tick in reversed(range(len(self.states))):

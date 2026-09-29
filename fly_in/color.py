@@ -6,17 +6,16 @@ class Color:
         self.rgb: tuple[int, int, int]
         if name.startswith("#"):
             self.rgb = hex_to_rgb(name)
-        elif not name:
-            self.__init__("#ffffff")
         else:
             try:
                 self.rgb = name_to_rgb(name)
             except ValueError:
-                self.__init__("#ffffff")
+                self.rgb = hex_to_rgb("#ffffff")
 
     @property
     def hex(self) -> str:
-        return rgb_to_hex(self.rgb)
+        hex: str = rgb_to_hex(self.rgb)
+        return hex
 
     @property
     def is_dark(self) -> bool:

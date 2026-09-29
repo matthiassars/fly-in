@@ -32,14 +32,14 @@ class Animation(manim.Scene):
             )
             return fill(sub(breakable, " ", text), width).replace(" ", "")
 
-        def drone_pos(hub: Hub, drone_id: int):
+        def drone_pos(hub: Hub, drone_id: int) -> manim.typing.Vector3D:
             d = (hub_size(hub) * 0.5 - DRONE_R) * (1 - 1 / hub.max_drones)
             x = hub.x + random.uniform(-d, d)
             y = hub.y + random.uniform(-d, d)
             return manim.RIGHT * x + manim.UP * y
 
         def arc_angle(x1: float, y1: float, x2: float, y2: float) -> float:
-            angle = clip((x1 - x2) * (y1 + y2), -1.0, 1.0)
+            angle: float = clip((x1 - x2) * (y1 + y2), -1.0, 1.0)
             return angle
 
         self.camera.frame_center = (
@@ -109,16 +109,6 @@ class Animation(manim.Scene):
             )
             drone_mobj.append(manim.VGroup(circle_mobj, label_mobj))
 
-        counter = (
-            manim.Integer(0, mob_class=manim.Text)
-            .scale(0.25)
-            .set_color("#ffff7f")
-            .shift(
-                manim.RIGHT * (self.map.min_x - 0.4)
-                + manim.UP * (self.map.max_y + 0.4)
-            )
-        )
-
         self.add(*conn_mobj)
         self.add(*hub_mobj)
         self.add(*drone_mobj)
@@ -148,6 +138,7 @@ class Animation(manim.Scene):
                 else:
                     animations.append(manim.Wait(run_time=1))
             successions.append(manim.Succession(*animations))
+
         # for tick in range(len(self.moves)):
         #     animations = []
         #     for drone_id in self.moves[tick]:
