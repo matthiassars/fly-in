@@ -45,9 +45,6 @@ class Animation(manim.Scene):
         self.camera.frame_center = (
             self.map.center_x * manim.RIGHT + self.map.center_y * manim.UP
         )
-        # self.camera.shift(
-        #     self.map.center_x * manim.RIGHT + self.map.center_y * manim.UP
-        # )
 
         manim.Text.set_default(font_size=36, font="Monospace")
 
@@ -131,7 +128,6 @@ class Animation(manim.Scene):
                                     2 if hub.zone == Zone.RESTRICTED else 1
                                 ),
                                 path_arc=angle,
-                                # rate_func=manim.linear,
                             )
                         )
                         curr_pos = pos
@@ -139,19 +135,6 @@ class Animation(manim.Scene):
                     animations.append(manim.Wait(run_time=1))
             successions.append(manim.Succession(*animations))
 
-        # for tick in range(len(self.moves)):
-        #     animations = []
-        #     for drone_id in self.moves[tick]:
-        #         curr_pos = drone_mobj[drone_id].get_center()
-        #         pos = drone_pos(self.moves[tick][drone_id], drone_id)
-        #         animations.append(
-        #             drone_mobj[drone_id]
-        #             .animate(path_arc=arc_angle(*curr_pos[:2], *pos[:2]))
-        #             .move_to(pos)
-        #         )
-        #     animations.append(counter.animate.set_value(tick + 1))
-        #     if animations:
-        #         self.play(*animations, run_time=1)
         self.play(*successions)
         self.wait()
 
