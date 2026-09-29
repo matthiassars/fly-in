@@ -65,6 +65,7 @@ class Animation(manim.Scene):
                     stroke_width=stroke_width,
                     angle=angle,
                 )
+            arc.set_color("#ffffbf")
             conn_mobj.append(arc)
 
         hub_mobj: list[manim.Mobject] = []
@@ -84,7 +85,7 @@ class Animation(manim.Scene):
                 manim.Text(wrap(h.name, 12), weight=manim.BOLD)
                 .scale(0.2)
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
-                .set_color("#ffffff" if h.color.is_dark else "#000000")
+                .set_color("#ffffbf" if h.color.is_dark else "#00002f")
             )
             hub_mobj.append(manim.VGroup(square_mobj, label_mobj))
 
@@ -93,14 +94,14 @@ class Animation(manim.Scene):
             pos = drone_pos(self.map.start_hub, drone_id)
             circle_mobj = (
                 manim.Circle(radius=DRONE_R, fill_opacity=1)
-                .set_color("#7f7f7f")
+                .set_color("#8f8f6f")
                 .shift(pos)
             )
             label_mobj = (
                 manim.Text(f"{drone_id + 1}")
                 .scale(0.35)
                 .shift(pos)
-                .set_color("#000000")
+                .set_color("#00002f")
             )
             drone_mobj.append(manim.VGroup(circle_mobj, label_mobj))
 
