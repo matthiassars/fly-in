@@ -93,7 +93,7 @@ class Simulation:
         distances: dict[Hub, int] = {hub: -1 for hub in self.map.hubs}
         distances[self.map.end_hub] = 0
         tick: int = 0
-        while distances[self.map.start_hub] == -1:
+        while any(distances[hub] == -1 for hub in self.map.hubs):
             # print("tick:", tick)
             # print(
             #     ", ".join(
@@ -118,8 +118,12 @@ class Simulation:
                         distances[neighbor] = tick + (
                             2 if neighbor.zone == Zone.RESTRICTED else 1
                         )
+            if distances[self.map.start_hub] != -1:
+                break
             tick += 1
-        return distances
+        if distances[self.map.start_hub] != -1:
+            return distances
+        raise Exception("No solution found")
 
     def add_drone(self, drone_id: int) -> None:
         distances: dict[Hub, int] = self.get_distances()
