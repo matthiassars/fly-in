@@ -75,4 +75,4 @@ class Config:
             case "connection":
                 self.map.add_connection(*Config.parse_connection(value))
             case _:
-                raise Exception(f"dunno {value}")
+                raise Exception(f"invalid syntax: {value}")
