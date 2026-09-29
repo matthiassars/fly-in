@@ -11,8 +11,8 @@ debug:
 	uv run -m pdb -m $(PKG) $(MAP)
 
 clean:
+	rm -rf	.venv .mypy_cache .pytest_cache video/*/
 	find . -type d -name "__pycache__" -prune -exec rm -rf {} +
-	rm -rf	.venv .mypy_cache .pytest_cache media/*/
 
 lint:
 	-flake8 $(PKG)

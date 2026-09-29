@@ -40,6 +40,17 @@ class Animation(manim.Scene):
             angle: float = clip((x1 - x2) * (y1 + y2), -1.0, 1.0)
             return angle
 
+        def stroke_color(hub: Hub) -> list[str]:
+            match hub.zone:
+                case Zone.NORMAL:
+                    return hub.color.hex
+                case Zone.RESTRICTED:
+                    return ["#bf0000", "#ff7f00"]
+                case Zone.PRIORITY:
+                    return ["#0000bf", "#007fff"]
+                case Zone.BLOCKED:
+                    return ["#3f3f3f", "#dfdfdf"]
+
         self.camera.frame_center = (
             self.map.center_x * manim.RIGHT + self.map.center_y * manim.UP
         )
@@ -74,11 +85,7 @@ class Animation(manim.Scene):
                 manim.Square(side_length=hub_size(h), fill_opacity=1)
                 .set_sheen_direction(manim.DOWN)
                 .set_fill(h.color.hex)
-                .set_stroke(
-                    ["#ff0000", "#ff7f00"]
-                    if h.zone == Zone.RESTRICTED
-                    else h.color.hex
-                )
+                .set_stroke(stroke_color(h))
                 .shift(manim.RIGHT * h.x + manim.UP * h.y)
             )
             label_mobj = (
@@ -158,13 +165,13 @@ class Animation(manim.Scene):
                 "pixel_width": pixel_width,
                 "pixel_height": pixel_height,
                 "frame_rate": 60,
-                "media_dir": "./media",
-                "video_dir": "./media",
+                "media_dir": "./video",
+                "video_dir": "./video",
                 "output_file": output_filename,
                 "custom_folders": True,
             }
         ):
             cls(map, moves).render()
             print(
-                f"Video file ready at 'media/{output_filename}'.", file=stderr
+                f"Video file ready at 'video/{output_filename}'.", file=stderr
             )
