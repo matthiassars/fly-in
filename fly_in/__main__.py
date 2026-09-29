@@ -11,42 +11,6 @@ from .map import Map
 from .simulation import Simulation, Moves
 
 
-def render_video(map: Map, moves: Moves, map_path: str) -> None:
-
-    import manim
-    from rich.console import Console
-    from rich.logging import RichHandler
-
-    from .animation import Animation
-
-    pixel_width: int = 1280
-    pixel_height: int = round(pixel_width * map.height / map.width / 2) * 2
-    output_filename = Path(map_path).stem + ".mp4"
-
-    manim.logger.handlers.clear()
-    manim.logger.addHandler(RichHandler(console=Console(stderr=True)))
-
-    with manim.tempconfig(
-        {
-            "verbosity": "ERROR",
-            "frame_width": map.width,
-            "frame_height": map.height,
-            "pixel_width": pixel_width,
-            "pixel_height": pixel_height,
-            "media_dir": "./media",
-            "video_dir": "./media",
-            "output_file": output_filename,
-            "custom_folders": True,
-        }
-    ):
-        scene = Animation(map, moves)
-        scene.render()
-        print(
-            f"Video file ready at 'media/{output_filename}'.",
-            file=stderr,
-        )
-
-
 if __name__ == "__main__":
     arg_parser = ArgumentParser(
         prog=__package__,
@@ -74,7 +38,8 @@ if __name__ == "__main__":
 
         if not args.no_video:
             filterwarnings("ignore", message="Couldn't find ffmpeg or avconv")
-            render_video(map, moves, map_path)
+            from .animation import Animation
+            Animation.render_video(map, moves, map_path)
 
     except Exception as e:
         print(e)
