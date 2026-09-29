@@ -1,4 +1,4 @@
-PKG	=	fly_in/
+PKG	=	fly_in
 MAP	?=
 
 install:
@@ -12,7 +12,7 @@ debug:
 
 clean:
 	find . -type d -name "__pycache__" -prune -exec rm -rf {} +
-	rm -rf .venv .mypy_cache .pytest_cache media
+	rm -rf	.venv .mypy_cache .pytest_cache media/*/
 
 lint:
 	-flake8 $(PKG)
