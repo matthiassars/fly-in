@@ -2,8 +2,6 @@ from sys import stderr
 from re import sub
 from textwrap import fill
 import random
-from pathlib import Path
-
 
 import manim
 from numpy import clip
@@ -139,13 +137,14 @@ class Animation(manim.Scene):
         self.wait()
 
     @classmethod
-    def render_video(cls, map: Map, moves: Moves, map_path: str) -> None:
+    def render_video(
+        cls, map: Map, moves: Moves, output_filename: str
+    ) -> None:
         from rich.console import Console
         from rich.logging import RichHandler
 
         pixel_width = 1280
         pixel_height = round(pixel_width * map.height / map.width / 2) * 2
-        output_filename = Path(map_path).stem + ".mp4"
 
         manim.logger.handlers.clear()
         manim.logger.addHandler(RichHandler(console=Console(stderr=True)))

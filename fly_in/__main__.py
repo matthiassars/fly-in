@@ -2,6 +2,7 @@
 
 from argparse import ArgumentParser
 from warnings import filterwarnings
+from pathlib import Path
 
 
 from .config import Config
@@ -37,7 +38,7 @@ if __name__ == "__main__":
 
             from .animation import Animation
 
-            Animation.render_video(map, moves, map_path)
+            Animation.render_video(map, moves, Path(map_path).stem + ".mp4")
 
     except Exception as e:
         print(e)
