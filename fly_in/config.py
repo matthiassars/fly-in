@@ -12,6 +12,11 @@ class Config:
 
         if self.map.nb_drones is None:
             raise Exception("missing required field: nb_drones")
+        elif self.map.nb_drones < 0:
+            raise Exception(
+                "nb_drones must be a positive integer,",
+                f"got '{self.map.nb_drones}'",
+            )
         for field in ["start_hub", "end_hub"]:
             if not hasattr(self.map, field):
                 raise Exception(f"missing required field: {field}")
