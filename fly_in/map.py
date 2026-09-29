@@ -1,10 +1,19 @@
 from enum import Enum
-from typing import Protocol
+from abc import ABC
 from itertools import count
 from collections import defaultdict
 from math import inf
 
 from .color import Colors
+
+
+class Location(ABC):
+    def __init__(self, name: str) -> None:
+        self.name: str = name
+
+    @property
+    def color_name(self) -> str:
+        return ""
 
 
 class Zone(Enum):
@@ -14,7 +23,7 @@ class Zone(Enum):
     PRIORITY = "priority"
 
 
-class Hub:
+class Hub(Location):
     _id_counter = count()
 
     def __init__(
@@ -50,12 +59,13 @@ class Hub:
         return self.color.str(self.name)
 
 
-class Connection:
+class Connection(Location):
     def __init__(self, hub1: Hub, hub2: Hub, capacity: int = 1) -> None:
         self.hubs: tuple[Hub, Hub] = (
             (hub1, hub2) if hub1 < hub2 else (hub2, hub1)
         )
         self.capacity: int = capacity
+        self.name = f"{hub1.name}-{hub2.name}"
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Connection):
@@ -73,20 +83,8 @@ class Connection:
         raise Exception
 
     @property
-    def name(self) -> str:
-        return f"{self.hubs[0].name}-{self.hubs[1].name}"
-
-    @property
     def color_name(self) -> str:
         return f"{self.hubs[0].color_name}-{self.hubs[1].color_name}"
-
-
-class Location(Protocol):
-    @property
-    def name(self) -> str: ...
-
-    @property
-    def color_name(self) -> str: ...
 
 
 class Map:

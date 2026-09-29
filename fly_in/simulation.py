@@ -156,10 +156,15 @@ class Simulation:
                     else:
                         loc = next_hubs[0]
                         self.visited[loc] += 1
+            elif isinstance(loc, Connection):
+                prev_hub = self.states[tick + 1][drone_id]
+                if isinstance(prev_hub, Hub):
+                    loc = loc.other(prev_hub)
+                    self.visited[loc] += 1
+                else:
+                    raise Exception
             else:
-                prev_hub: Hub = self.states[tick + 1][drone_id]
-                loc = loc.other(prev_hub)
-                self.visited[loc] += 1
+                raise Exception
 
         # print("states:")
         # for tick in range(len(self.states)):
