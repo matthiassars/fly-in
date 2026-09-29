@@ -24,7 +24,7 @@ class Hub:
         y: int,
         zone: Zone,
         color: Colors,
-        max_drones: int,
+        max_drones: int | float,
     ) -> None:
         self.id = next(Hub._id_counter)
         self.name = name
