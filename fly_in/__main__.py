@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+from sys import exit
 from argparse import ArgumentParser
 from warnings import filterwarnings
 from pathlib import Path
@@ -33,12 +34,14 @@ if __name__ == "__main__":
 
         moves.print_moves()
 
-        if not args.no_video:
-            filterwarnings("ignore", message="Couldn't find ffmpeg or avconv")
+        if args.no_video:
+            exit(0)
 
-            from .animation import Animation
+        filterwarnings("ignore", message="Couldn't find ffmpeg or avconv")
 
-            Animation.render_video(map, moves, Path(map_path).stem + ".mp4")
+        from .animation import Animation
+
+        Animation.render_video(map, moves, Path(map_path).stem + ".mp4")
 
     except Exception as e:
         print(e)
