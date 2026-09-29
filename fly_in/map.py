@@ -24,7 +24,7 @@ class Zone(Enum):
 
 
 class Hub(Location):
-    _id_counter = count()
+    id_counter = count()
 
     def __init__(
         self,
@@ -35,7 +35,7 @@ class Hub(Location):
         color: Colors,
         max_drones: int | float,
     ) -> None:
-        self.id = next(Hub._id_counter)
+        self.id = next(Hub.id_counter)
         self.name = name
         self.x = x
         self.y = y
