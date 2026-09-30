@@ -1,29 +1,12 @@
-from dataclasses import dataclass
 from abc import ABC
 from enum import Enum
 from itertools import count
 from collections import defaultdict
 from math import inf
 
+import numpy
+
 from .color import Colors
-
-
-@dataclass
-class Point:
-    x: float | int
-    y: float | int
-
-    def __add__(self, other: "Point") -> "Point":
-        return Point(self.x + other.x, self.y + other.y)
-
-    def __sub__(self, other: "Point") -> "Point":
-        return Point(self.x - other.x, self.y - other.y)
-
-    def __mul__(self, other: float) -> "Point":
-        return Point(self.x * other, self.y * other)
-
-    def __truediv__(self, other: float) -> "Point":
-        return Point(self.x / other, self.y / other)
 
 
 class Location(ABC):
@@ -60,7 +43,7 @@ class Hub(Location):
             )
         self.id = next(Hub.id_counter)
         self.name = name
-        self.pos = Point(x, y)
+        self.pos = numpy.array([x, y, 0.0])
         self.zone = zone
         self.color = color
         self.max_drones = 0 if zone == Zone.BLOCKED else max_drones
@@ -119,6 +102,13 @@ class Map:
         self.adjacent: defaultdict[Hub, list[Connection]] = defaultdict(list)
         self.neighbors: defaultdict[Hub, list[Hub]] = defaultdict(list)
 
+    def set_nb_drones(self, nb_drones: int):
+        if nb_drones < 0:
+            raise ValueError(
+                f"nb_drones must be a positive integer, got '{nb_drones}'"
+            )
+        self.nb_drones = nb_drones
+
     def find_hub(self, hub_name: str) -> Hub:
         try:
             return next((hub for hub in self.hubs if hub.name == hub_name))
@@ -128,9 +118,11 @@ class Map:
     def add_hub(self, hub: Hub) -> None:
         if any(old_hub.name == hub.name for old_hub in self.hubs):
             raise ValueError(f"multiple hubs with name {hub.name!r}")
-        if any(old_hub.pos == hub.pos for old_hub in self.hubs):
+        if any(
+            numpy.array_equal(old_hub.pos, hub.pos) for old_hub in self.hubs
+        ):
             raise ValueError(
-                "multiple hubs with coordinates " f"{hub.pos.x},{hub.pos.y}"
+                f"multiple hubs with coordinates {hub.pos[0]:g},{hub.pos[1]:g}"
             )
         self.hubs.append(hub)
 
@@ -185,21 +177,17 @@ class Map:
         )
 
     @property
-    def min(self) -> Point:
-        return Point(
-            min(h.pos.x for h in self.hubs), min(h.pos.y for h in self.hubs)
-        )
+    def min(self) -> numpy.ndarray:
+        return numpy.min([h.pos for h in self.hubs], axis=0)
 
     @property
-    def max(self) -> Point:
-        return Point(
-            max(h.pos.x for h in self.hubs), max(h.pos.y for h in self.hubs)
-        )
+    def max(self) -> numpy.ndarray:
+        return numpy.max([h.pos for h in self.hubs], axis=0)
 
     @property
-    def size(self) -> Point:
-        return self.max - self.min + Point(1, 1)
+    def size(self) -> numpy.ndarray:
+        return self.max - self.min + 1  # z ends up as 1, harmless
 
     @property
-    def center(self) -> Point:
+    def center(self) -> numpy.ndarray:
         return (self.max + self.min) / 2

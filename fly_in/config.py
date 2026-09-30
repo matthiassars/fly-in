@@ -12,12 +12,7 @@ class Config:
 
         for field in ["nb_drones", "start_hub", "end_hub"]:
             if not hasattr(self.map, field):
-                raise ValueError(f"missing required field {field}")
-        if self.map.nb_drones < 0:
-            raise ValueError(
-                "nb_drones must be a positive integer, "
-                f"got '{self.map.nb_drones}'"
-            )
+                raise ValueError(f"missing required field {field!r}")
 
     @staticmethod
     def parse_metadata(
@@ -75,7 +70,7 @@ class Config:
         key, value = map(str.strip, line.split(":", 1))
         match key:
             case "nb_drones":
-                self.map.nb_drones = int(value)
+                self.map.set_nb_drones(int(value))
             case "start_hub":
                 hub = Config.parse_hub(value)
                 self.map.add_start_hub(hub)
@@ -97,4 +92,4 @@ class Config:
             try:
                 self.parse_line(line)
             except Exception as e:
-                raise ValueError(f"error parsing line {lineno}: {e}")
+                raise ValueError(f"Error parsing line {lineno}: {e}")

@@ -1,10 +1,9 @@
 from sys import stderr
 from re import sub
 from textwrap import fill
-import random
 
 import manim
-from numpy import clip
+import numpy
 
 from .map import Zone, Hub, Map
 from .simulation import Moves
@@ -30,14 +29,14 @@ class Animation(manim.Scene):
             )
             return fill(sub(breakable, " ", text), width).replace(" ", "")
 
-        def drone_pos(hub: Hub, drone_id: int) -> manim.typing.Vector3D:
+        def drone_pos(hub: Hub) -> manim.typing.Vector3D:
             d = (hub_size(hub) * 0.5 - DRONE_R) * (1 - 1 / hub.max_drones)
-            x = hub.pos.x + random.uniform(-d, d)
-            y = hub.pos.y + random.uniform(-d, d)
-            return manim.RIGHT * x + manim.UP * y
+            return hub.pos + numpy.append(numpy.random.uniform(-d, d, 2), 0.0)
 
-        def arc_angle(x1: float, y1: float, x2: float, y2: float) -> float:
-            angle: float = clip((x1 - x2) * (y1 + y2), -1.0, 1.0)
+        def arc_angle(p1: numpy.array, p2: numpy.array) -> float:
+            angle: float = numpy.clip(
+                (p1[0] - p2[0]) * (p1[1] + p2[1]), -1.0, 1.0
+            )
             return angle
 
         def stroke_color(hub: Hub) -> list[str]:
@@ -51,23 +50,16 @@ class Animation(manim.Scene):
                 case Zone.BLOCKED:
                     return ["#3f3f3f", "#dfdfdf"]
 
-        self.camera.frame_center = (
-            self.map.center.x * manim.RIGHT + self.map.center.y * manim.UP
-        )
+        self.camera.frame_center = self.map.center
 
         manim.Text.set_default(font_size=36, font="Monospace")
 
         conn_mobj: list[manim.Mobject] = []
         for c in self.map.connections:
-            start = [c.hubs[0].pos.x, c.hubs[0].pos.y, 0]
-            end = [c.hubs[1].pos.x, c.hubs[1].pos.y, 0]
+            start = c.hubs[0].pos
+            end = c.hubs[1].pos
             stroke_width = 2 if c.capacity <= 1 else 8
-            angle = arc_angle(
-                c.hubs[0].pos.x,
-                c.hubs[0].pos.y,
-                c.hubs[1].pos.x,
-                c.hubs[1].pos.y,
-            )
+            angle = arc_angle(c.hubs[0].pos, c.hubs[1].pos)
             if abs(angle) < 1e-6:
                 arc = manim.Line(
                     start=start, end=end, stroke_width=stroke_width
@@ -79,7 +71,7 @@ class Animation(manim.Scene):
                     stroke_width=stroke_width,
                     angle=angle,
                 )
-            arc.set_color("#ffffbf")
+            arc.set_color("#ffffdf")
             conn_mobj.append(arc)
 
         hub_mobj: list[manim.Mobject] = []
@@ -89,19 +81,19 @@ class Animation(manim.Scene):
                 .set_sheen_direction(manim.DOWN)
                 .set_fill(h.color.hex)
                 .set_stroke(stroke_color(h))
-                .shift(manim.RIGHT * h.pos.x + manim.UP * h.pos.y)
+                .shift(h.pos)
             )
             label_mobj = (
                 manim.Text(wrap(h.name, 12), weight=manim.BOLD)
                 .scale(0.2)
-                .shift(manim.RIGHT * h.pos.x + manim.UP * h.pos.y)
-                .set_color("#ffffbf" if h.color.is_dark else "#00002f")
+                .shift(h.pos)
+                .set_color("#ffffdf" if h.color.is_dark else "#00002f")
             )
             hub_mobj.append(manim.VGroup(square_mobj, label_mobj))
 
         drone_mobj: list[manim.Mobject] = []
         for drone_id in range(self.map.nb_drones):
-            pos = drone_pos(self.map.start_hub, drone_id)
+            pos = drone_pos(self.map.start_hub)
             circle_mobj = (
                 manim.Circle(radius=DRONE_R, fill_opacity=1)
                 .set_color("#9f9f6f")
@@ -122,13 +114,13 @@ class Animation(manim.Scene):
         successions = []
         for drone_id in range(self.map.nb_drones):
             animations = []
-            curr_pos = drone_pos(self.map.start_hub, drone_id)
+            curr_pos = drone_pos(self.map.start_hub)
             for tick in range(len(self.moves)):
                 if drone_id in self.moves[tick]:
                     hub = self.moves[tick][drone_id]
                     if isinstance(hub, Hub):
-                        pos = drone_pos(hub, drone_id)
-                        angle = arc_angle(*curr_pos[:2], *pos[:2])
+                        pos = drone_pos(hub)
+                        angle = arc_angle(curr_pos, pos)
                         animations.append(
                             manim.ApplyMethod(
                                 drone_mobj[drone_id].move_to,
@@ -155,7 +147,7 @@ class Animation(manim.Scene):
         from rich.logging import RichHandler
 
         pixel_width = 1280
-        pixel_height = round(pixel_width * map.size.y / map.size.x / 2) * 2
+        pixel_height = round(pixel_width * map.size[2] / map.size[2] / 2) * 2
 
         manim.logger.handlers.clear()
         manim.logger.addHandler(RichHandler(console=Console(stderr=True)))
@@ -163,8 +155,8 @@ class Animation(manim.Scene):
         with manim.tempconfig(
             {
                 "verbosity": "ERROR",
-                "frame_width": map.size.x,
-                "frame_height": map.size.y,
+                "frame_width": map.size[0],
+                "frame_height": map.size[1],
                 "pixel_width": pixel_width,
                 "pixel_height": pixel_height,
                 "frame_rate": 60,
