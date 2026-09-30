@@ -12,7 +12,7 @@ class Config:
 
         for field in ["nb_drones", "start_hub", "end_hub"]:
             if not hasattr(self.map, field):
-                raise ValueError(f"missing required field {field!r}")
+                raise ValueError(f"Missing required field {field!r}")
 
     @staticmethod
     def parse_metadata(
