@@ -5,6 +5,8 @@ from .color import Colors
 
 
 class Config:
+    """Class for parsing a map file to a Map class."""
+
     def __init__(self, file: TextIOWrapper) -> None:
         self.map = Map()
 
@@ -18,6 +20,7 @@ class Config:
     def parse_metadata(
         parts: list[str], idx: int, keys: list[str]
     ) -> dict[str, str]:
+        """Return a dictionary with metadata."""
         if len(parts) <= idx:
             return {}
         s = parts[idx]
@@ -37,6 +40,7 @@ class Config:
 
     @staticmethod
     def parse_hub(s: str) -> Hub:
+        """Return a Hub object given by the line `s`."""
         parts = s.split(" ", 3)
         if len(parts) < 3:
             raise ValueError(f"invalid syntax: {s!r}")
@@ -55,6 +59,8 @@ class Config:
 
     @staticmethod
     def parse_connection(s: str) -> tuple[str, str, int]:
+        """Return data for the Map class to create a connection, given by the
+        line `s`."""
         parts = s.split(" ", 1)
         conn = parts[0]
         metadata = Config.parse_metadata(parts, 1, ["max_link_capacity"])
@@ -65,6 +71,7 @@ class Config:
         return hub_name1, hub_name2, capacity
 
     def parse_line(self, line: str) -> None:
+        """Parse a line from a map file."""
         if ":" not in line:
             raise ValueError(f"invalid syntax, missing value {line!r}")
         key, value = map(str.strip, line.split(":", 1))
@@ -85,6 +92,7 @@ class Config:
                 raise ValueError(f"invalid syntax: {key!r}")
 
     def parse_file(self, file: TextIOWrapper) -> None:
+        """Parse a map file."""
         for lineno, line in enumerate(file, start=1):
             line = line.strip()
             if not line or line.startswith("#"):

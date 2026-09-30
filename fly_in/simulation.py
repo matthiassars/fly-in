@@ -6,12 +6,19 @@ from .map import Zone, Hub, Connection, Location, Map
 
 
 class State(Dict[int, Location]):
+    """Class for the state of the system as a dictionary: keys are the drone
+    ids, values are the hubs / connections."""
+
     def nb_drones(self, loc: Location) -> int:
+        """Return the number of drones on a hub or connection."""
         return sum(self[drone_id] == loc for drone_id in self)
 
 
 class Moves(List[State]):
+    """Class for the sequence of states or moves."""
+
     def print_moves(self) -> None:
+        """Print the moves to the terminal."""
         for moves in self:
             print(
                 " ".join(
@@ -32,6 +39,8 @@ class Simulation:
         self.plan_moves()
 
     def get_state(self, tick: int) -> State:
+        """Return a state on a given point in time. Append states if
+        nessecary."""
         while tick >= len(self.states):
             self.states.append(deepcopy(self.states[-1]))
         return self.states[tick]
@@ -39,6 +48,7 @@ class Simulation:
     def on_connection(
         self, conn: Connection, drone_id: int, tick: int
     ) -> bool:
+        """Return True iff drone `drone_id` is on the hub or connection."""
         if self.states[tick][drone_id] == conn:
             return True
         if not 0 < tick < len(self.states):
@@ -53,16 +63,19 @@ class Simulation:
 
     @singledispatchmethod
     def nb_drones(self, loc: Location, tick: int) -> int:
+        """Base method to return the number of drones on a hub o connection."""
         raise NotImplementedError
 
     @nb_drones.register
     def _(self, hub: Hub, tick: int) -> int:
+        """Return the number of drones on a hub."""
         if not 0 <= tick < len(self.states):
             return 0
         return self.states[tick].nb_drones(hub)
 
     @nb_drones.register
     def _(self, conn: Connection, tick: int) -> int:
+        """Return the number of drones on a connection."""
         if not 0 < tick < len(self.states):
             return 0
         return sum(
@@ -71,6 +84,7 @@ class Simulation:
         )
 
     def is_available(self, hub: Hub, neighbor: Hub, tick: int) -> bool:
+        """Return True iff the hub `neighbor` is available from hub `hub`."""
         conn = self.map.get_connection(hub, neighbor)
         if neighbor.zone == Zone.RESTRICTED:
             return (
@@ -83,6 +97,11 @@ class Simulation:
         )
 
     def get_distances(self) -> dict[Hub, int]:
+        """Return a dictionary of distances wrt to the end hub using Dijkstra's
+        algorithm.
+
+        Initial value is -1, and the distance hubs not part of the shortest
+        path may be left to -1."""
         distances: dict[Hub, int] = {hub: -1 for hub in self.map.hubs}
         distances[self.map.end_hub] = 0
         tick: int = 0
@@ -104,6 +123,7 @@ class Simulation:
         raise Exception("No solution found")
 
     def add_drone(self, drone_id: int) -> None:
+        """Add a drone to the system."""
         distances: dict[Hub, int] = self.get_distances()
 
         loc: Location = self.map.start_hub
@@ -142,6 +162,7 @@ class Simulation:
                 raise Exception
 
     def plan_moves(self) -> None:
+        """Plan the moves, starting from the last drone."""
         for drone_id in reversed(range(self.map.nb_drones)):
             self.add_drone(drone_id)
         self.states.reverse()

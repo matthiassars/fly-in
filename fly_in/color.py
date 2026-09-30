@@ -2,6 +2,8 @@ from webcolors import hex_to_rgb, name_to_rgb, rgb_to_hex
 
 
 class Color:
+    """Class for a single color."""
+
     def __init__(self, name: str) -> None:
         self.rgb: tuple[int, int, int]
         if name.startswith("#"):
@@ -11,18 +13,24 @@ class Color:
 
     @property
     def hex(self) -> str:
+        """Return 3-value RGB hexadecimal color representation."""
         hex: str = rgb_to_hex(self.rgb)
         return hex
 
     @property
     def is_dark(self) -> bool:
+        """Return True if the color is dark."""
         return sum(self.rgb) / 3 < 128
 
     def str(self, string: str) -> str:
+        """Return a colored version of the string `string` using an ANSI
+        command."""
         return "\x1b[38;2;{};{};{}m{}\x1b[0m".format(*self.rgb, string)
 
 
 class Colors:
+    """Class for a list of colors for gradients in Manim."""
+
     start_idx: int = 0
 
     def __init__(self, name: str) -> None:
@@ -41,13 +49,17 @@ class Colors:
 
     @property
     def hex(self) -> list[str]:
+        """Return 3-value RGB hexadecimal color representations."""
         return [color.hex for color in self.colors]
 
     @property
     def is_dark(self) -> bool:
+        """Return True iff all the colors are dark."""
         return all(color.is_dark for color in self.colors)
 
     def str(self, string: str) -> str:
+        """Return a colored version of the string `string` using an ANSI
+        command."""
         match len(self.colors):
             case 0:
                 return string

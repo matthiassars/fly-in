@@ -10,6 +10,7 @@ from .color import Colors
 
 
 class Location(ABC):
+    """Abstract class for a hub or connection."""
     def __init__(self) -> None:
         self.name: str = ""
 
@@ -26,6 +27,8 @@ class Zone(Enum):
 
 
 class Hub(Location):
+    """Class for hubs in a map."""
+
     id_counter = count()
 
     def __init__(
@@ -61,10 +64,13 @@ class Hub(Location):
 
     @property
     def color_name(self) -> str:
+        """Return a colored version of the hub's name."""
         return self.color.str(self.name)
 
 
 class Connection(Location):
+    """Class for connection in a map."""
+
     def __init__(self, hub1: Hub, hub2: Hub, capacity: int = 1) -> None:
         self.hubs: tuple[Hub, Hub] = (
             (hub1, hub2) if hub1 < hub2 else (hub2, hub1)
@@ -89,6 +95,7 @@ class Connection(Location):
 
     @property
     def color_name(self) -> str:
+        """Return a colored version of the hub's name."""
         return f"{self.hubs[0].color_name}-{self.hubs[1].color_name}"
 
 
@@ -103,6 +110,7 @@ class Map:
         self.neighbors: defaultdict[Hub, list[Hub]] = defaultdict(list)
 
     def set_nb_drones(self, nb_drones: int):
+        """Set the number of drones in the map."""
         if nb_drones < 0:
             raise ValueError(
                 f"nb_drones must be a positive integer, got '{nb_drones}'"
@@ -110,12 +118,14 @@ class Map:
         self.nb_drones = nb_drones
 
     def find_hub(self, hub_name: str) -> Hub:
+        """Find a hub by its name `hub_name`."""
         try:
             return next((hub for hub in self.hubs if hub.name == hub_name))
         except StopIteration:
             raise ValueError(f"no hub with name {hub_name!r}")
 
     def add_hub(self, hub: Hub) -> None:
+        """Add a hub to the map."""
         if any(old_hub.name == hub.name for old_hub in self.hubs):
             raise ValueError(f"multiple hubs with name {hub.name!r}")
         if any(
@@ -127,6 +137,7 @@ class Map:
         self.hubs.append(hub)
 
     def add_start_hub(self, hub: Hub) -> None:
+        """Add a start hub to the map."""
         if hasattr(self, "start_hub"):
             raise ValueError(
                 "multiple start_hub definitions: "
@@ -137,6 +148,7 @@ class Map:
         hub.max_drones = inf
 
     def add_end_hub(self, hub: Hub) -> None:
+        """Add an end hub to the map."""
         if hasattr(self, "end_hub"):
             raise ValueError(
                 "multiple end_hub definitions: "
@@ -149,6 +161,7 @@ class Map:
     def add_connection(
         self, hub_name1: str, hub_name2: str, capacity: int
     ) -> None:
+        """Add a connection to the map."""
         if capacity < 0:
             raise ValueError(
                 f"negative capacity for connection '{hub_name1}-{hub_name2}':"
@@ -170,6 +183,7 @@ class Map:
         self.neighbors[hub2].append(hub1)
 
     def get_connection(self, hub1: Hub, hub2: Hub) -> Connection:
+        """Find the connection between the hubs `hub1` and `hub2`."""
         return next(
             conn
             for conn in self.connections
@@ -178,16 +192,20 @@ class Map:
 
     @property
     def min(self) -> numpy.ndarray:
+        """Return the top left corner of the map as Numpy array."""
         return numpy.min([h.pos for h in self.hubs], axis=0)
 
     @property
     def max(self) -> numpy.ndarray:
+        """Return the bottom right corner of the map as Numpy array."""
         return numpy.max([h.pos for h in self.hubs], axis=0)
 
     @property
     def size(self) -> numpy.ndarray:
+        """Return the size of the map as Numpy array."""
         return self.max - self.min + 1  # z ends up as 1, harmless
 
     @property
     def center(self) -> numpy.ndarray:
+        """Return tshe center point of the map as Numpy array."""
         return (self.max + self.min) / 2

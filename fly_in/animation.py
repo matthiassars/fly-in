@@ -12,6 +12,8 @@ DRONE_R: float = 0.1
 
 
 class Animation(manim.Scene):
+    """Manim Scene class for the Fly-in animation."""
+
     def __init__(self, map: Map, moves: Moves):
         super().__init__()
         self.map = map
@@ -19,27 +21,38 @@ class Animation(manim.Scene):
 
     def construct(self) -> None:
         def hub_size(hub: Hub) -> float:
+            """Return the size of the square for a hub depending on the
+            capacity."""
             if hub == self.map.start_hub or hub == self.map.end_hub:
                 return 1
             return 0.75 if hub.max_drones <= 1 else 0.85
 
         def wrap(text: str, width: int) -> str:
+            """Insert line breaks on appropriate places to keep the text block
+            with within `width`."""
             breakable = (
                 r"(?<=[a-zA-Z])(?=[0-9])|(?<=[0-9])(?=[a-zA-Z])|(?<=_)(?=.)"
             )
             return fill(sub(breakable, " ", text), width).replace(" ", "")
 
         def drone_pos(hub: Hub) -> manim.typing.Vector3D:
+            """Return the position for a drone in a hub with some randomness,
+            to avoid full overlapping of drones. The amount of randomness
+            depends on the hub's capacity."""
             d = (hub_size(hub) * 0.5 - DRONE_R) * (1 - 1 / hub.max_drones)
             return hub.pos + numpy.append(numpy.random.uniform(-d, d, 2), 0.0)
 
         def arc_angle(p1: numpy.array, p2: numpy.array) -> float:
+            """Return an angle for an arc between two points. It depends on the
+            distance in the x direction and the average y components."""
             angle: float = numpy.clip(
                 (p1[0] - p2[0]) * (p1[1] + p2[1]), -1.0, 1.0
             )
             return angle
 
         def stroke_color(hub: Hub) -> list[str]:
+            """Return colors for the edges of the squares of the hub to
+            distinguish the different zone types."""
             match hub.zone:
                 case Zone.NORMAL:
                     return hub.color.hex
