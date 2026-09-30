@@ -147,7 +147,7 @@ class Animation(manim.Scene):
         from rich.logging import RichHandler
 
         pixel_width = 1280
-        pixel_height = round(pixel_width * map.size[2] / map.size[2] / 2) * 2
+        pixel_height = round(pixel_width * map.size[1] / map.size[0] / 2) * 2
 
         manim.logger.handlers.clear()
         manim.logger.addHandler(RichHandler(console=Console(stderr=True)))
