@@ -15,7 +15,7 @@ def main() -> int:
         description="Find drone routes for the given map file. "
         "See README.md for more details.",
     )
-    arg_parser.add_argument("map_path", help="path to the map file")
+    arg_parser.add_argument("map_file_path", help="path to the map file")
     arg_parser.add_argument(
         "-n",
         "--no-video",
@@ -23,10 +23,10 @@ def main() -> int:
         help="disable MP4 video output",
     )
     args = arg_parser.parse_args()
-    map_path = args.map_path
+    map_file_path = args.map_file_path
 
     try:
-        with open(map_path, "r") as file:
+        with open(map_file_path, "r") as file:
             config = Config(file)
 
         map = config.map
@@ -39,7 +39,9 @@ def main() -> int:
 
             from .animation import Animation
 
-            Animation.render_video(map, moves, Path(map_path).stem + ".mp4")
+            Animation.render_video(
+                map, moves, Path(map_file_path).stem + ".mp4"
+            )
 
     except Exception as e:
         print(e, file=sys.stderr)
