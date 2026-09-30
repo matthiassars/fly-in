@@ -7,10 +7,7 @@ class Color:
         if name.startswith("#"):
             self.rgb = hex_to_rgb(name)
         else:
-            try:
-                self.rgb = name_to_rgb(name)
-            except ValueError:
-                self.rgb = hex_to_rgb("#ffffff")
+            self.rgb = name_to_rgb(name)
 
     @property
     def hex(self) -> str:

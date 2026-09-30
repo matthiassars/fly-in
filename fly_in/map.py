@@ -1,10 +1,29 @@
-from enum import Enum
+from dataclasses import dataclass
 from abc import ABC
+from enum import Enum
 from itertools import count
 from collections import defaultdict
 from math import inf
 
 from .color import Colors
+
+
+@dataclass
+class Point:
+    x: float | int
+    y: float | int
+
+    def __add__(self, other: "Point") -> "Point":
+        return Point(self.x + other.x, self.y + other.y)
+
+    def __sub__(self, other: "Point") -> "Point":
+        return Point(self.x - other.x, self.y - other.y)
+
+    def __mul__(self, other: float) -> "Point":
+        return Point(self.x * other, self.y * other)
+
+    def __truediv__(self, other: float) -> "Point":
+        return Point(self.x / other, self.y / other)
 
 
 class Location(ABC):
@@ -35,10 +54,13 @@ class Hub(Location):
         color: Colors,
         max_drones: int | float,
     ) -> None:
+        if max_drones < 0:
+            raise ValueError(
+                f"negative max_drones for hub {name!r}: {max_drones}"
+            )
         self.id = next(Hub.id_counter)
         self.name = name
-        self.x = x
-        self.y = y
+        self.pos = Point(x, y)
         self.zone = zone
         self.color = color
         self.max_drones = 0 if zone == Zone.BLOCKED else max_drones
@@ -106,6 +128,10 @@ class Map:
     def add_hub(self, hub: Hub) -> None:
         if any(old_hub.name == hub.name for old_hub in self.hubs):
             raise ValueError(f"multiple hubs with name {hub.name!r}")
+        if any(old_hub.pos == hub.pos for old_hub in self.hubs):
+            raise ValueError(
+                "multiple hubs with coordinates " f"{hub.pos.x},{hub.pos.y}"
+            )
         self.hubs.append(hub)
 
     def add_start_hub(self, hub: Hub) -> None:
@@ -131,9 +157,20 @@ class Map:
     def add_connection(
         self, hub_name1: str, hub_name2: str, capacity: int
     ) -> None:
+        if capacity < 0:
+            raise ValueError(
+                f"negative capacity for connection '{hub_name1}-{hub_name2}':"
+                f"{capacity}"
+            )
         hub1 = self.find_hub(hub_name1)
         hub2 = self.find_hub(hub_name2)
+        if hub1 == hub2:
+            raise ValueError(f"connecting the same hub '{hub1.name}'")
+
         conn = Connection(hub1, hub2, capacity)
+        if any(old_conn.hubs == conn.hubs for old_conn in self.connections):
+            raise ValueError(f"multiple connections {conn.name!r}")
+
         self.connections.append(conn)
         self.adjacent[hub1].append(conn)
         self.adjacent[hub2].append(conn)
@@ -148,33 +185,21 @@ class Map:
         )
 
     @property
-    def min_x(self) -> int:
-        return min(h.x for h in self.hubs)
+    def min(self) -> Point:
+        return Point(
+            min(h.pos.x for h in self.hubs), min(h.pos.y for h in self.hubs)
+        )
 
     @property
-    def max_x(self) -> int:
-        return max(h.x for h in self.hubs)
+    def max(self) -> Point:
+        return Point(
+            max(h.pos.x for h in self.hubs), max(h.pos.y for h in self.hubs)
+        )
 
     @property
-    def min_y(self) -> int:
-        return min(h.y for h in self.hubs)
+    def size(self) -> Point:
+        return self.max - self.min + Point(1, 1)
 
     @property
-    def max_y(self) -> int:
-        return max(h.y for h in self.hubs)
-
-    @property
-    def width(self) -> int:
-        return self.max_x - self.min_x + 1
-
-    @property
-    def height(self) -> int:
-        return self.max_y - self.min_y + 1
-
-    @property
-    def center_x(self) -> float:
-        return (self.max_x + self.min_x) / 2
-
-    @property
-    def center_y(self) -> float:
-        return (self.max_y + self.min_y) / 2
+    def center(self) -> Point:
+        return (self.max + self.min) / 2

@@ -28,7 +28,6 @@ class Simulation:
         self.map = map
         self.states = Moves([State()])
         self.moves = Moves([])
-        self.visited: dict[Hub, int] = {hub: 0 for hub in map.hubs}
         self.plan_moves()
 
     def get_state(self, tick: int) -> State:
@@ -86,7 +85,7 @@ class Simulation:
         distances: dict[Hub, int] = {hub: -1 for hub in self.map.hubs}
         distances[self.map.end_hub] = 0
         tick: int = 0
-        for _ in range(2 * len(self.map.hubs)):
+        for _ in range(2 * self.map.nb_drones * len(self.map.hubs)):
             self.get_state(tick + 1)
             for hub in [
                 hub for hub in self.map.hubs if 0 <= distances[hub] <= tick
@@ -116,12 +115,7 @@ class Simulation:
                     if 0 <= distances[neighbor] < distances[loc]
                 ]
                 if next_hubs:
-                    next_hubs.sort(
-                        key=lambda hub: (
-                            hub.zone != Zone.PRIORITY,
-                            self.visited[hub],
-                        )
-                    )
+                    next_hubs.sort(key=lambda hub: (hub.zone != Zone.PRIORITY))
                     if next_hubs[0].zone == Zone.RESTRICTED:
                         loc = next(
                             conn
@@ -130,12 +124,10 @@ class Simulation:
                         )
                     else:
                         loc = next_hubs[0]
-                        self.visited[loc] += 1
             elif isinstance(loc, Connection):
                 prev_hub = self.states[tick + 1][drone_id]
                 if isinstance(prev_hub, Hub):
                     loc = loc.other(prev_hub)
-                    self.visited[loc] += 1
                 else:
                     raise Exception
             else:

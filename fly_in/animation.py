@@ -32,8 +32,8 @@ class Animation(manim.Scene):
 
         def drone_pos(hub: Hub, drone_id: int) -> manim.typing.Vector3D:
             d = (hub_size(hub) * 0.5 - DRONE_R) * (1 - 1 / hub.max_drones)
-            x = hub.x + random.uniform(-d, d)
-            y = hub.y + random.uniform(-d, d)
+            x = hub.pos.x + random.uniform(-d, d)
+            y = hub.pos.y + random.uniform(-d, d)
             return manim.RIGHT * x + manim.UP * y
 
         def arc_angle(x1: float, y1: float, x2: float, y2: float) -> float:
@@ -52,18 +52,21 @@ class Animation(manim.Scene):
                     return ["#3f3f3f", "#dfdfdf"]
 
         self.camera.frame_center = (
-            self.map.center_x * manim.RIGHT + self.map.center_y * manim.UP
+            self.map.center.x * manim.RIGHT + self.map.center.y * manim.UP
         )
 
         manim.Text.set_default(font_size=36, font="Monospace")
 
         conn_mobj: list[manim.Mobject] = []
         for c in self.map.connections:
-            start = [c.hubs[0].x, c.hubs[0].y, 0]
-            end = [c.hubs[1].x, c.hubs[1].y, 0]
+            start = [c.hubs[0].pos.x, c.hubs[0].pos.y, 0]
+            end = [c.hubs[1].pos.x, c.hubs[1].pos.y, 0]
             stroke_width = 2 if c.capacity <= 1 else 8
             angle = arc_angle(
-                c.hubs[0].x, c.hubs[0].y, c.hubs[1].x, c.hubs[1].y
+                c.hubs[0].pos.x,
+                c.hubs[0].pos.y,
+                c.hubs[1].pos.x,
+                c.hubs[1].pos.y,
             )
             if abs(angle) < 1e-6:
                 arc = manim.Line(
@@ -86,12 +89,12 @@ class Animation(manim.Scene):
                 .set_sheen_direction(manim.DOWN)
                 .set_fill(h.color.hex)
                 .set_stroke(stroke_color(h))
-                .shift(manim.RIGHT * h.x + manim.UP * h.y)
+                .shift(manim.RIGHT * h.pos.x + manim.UP * h.pos.y)
             )
             label_mobj = (
                 manim.Text(wrap(h.name, 12), weight=manim.BOLD)
                 .scale(0.2)
-                .shift(manim.RIGHT * h.x + manim.UP * h.y)
+                .shift(manim.RIGHT * h.pos.x + manim.UP * h.pos.y)
                 .set_color("#ffffbf" if h.color.is_dark else "#00002f")
             )
             hub_mobj.append(manim.VGroup(square_mobj, label_mobj))
@@ -152,7 +155,7 @@ class Animation(manim.Scene):
         from rich.logging import RichHandler
 
         pixel_width = 1280
-        pixel_height = round(pixel_width * map.height / map.width / 2) * 2
+        pixel_height = round(pixel_width * map.size.y / map.size.x / 2) * 2
 
         manim.logger.handlers.clear()
         manim.logger.addHandler(RichHandler(console=Console(stderr=True)))
@@ -160,8 +163,8 @@ class Animation(manim.Scene):
         with manim.tempconfig(
             {
                 "verbosity": "ERROR",
-                "frame_width": map.width,
-                "frame_height": map.height,
+                "frame_width": map.size.x,
+                "frame_height": map.size.y,
                 "pixel_width": pixel_width,
                 "pixel_height": pixel_height,
                 "frame_rate": 60,

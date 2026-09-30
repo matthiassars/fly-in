@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 
-from sys import exit
+import sys
 from argparse import ArgumentParser
 from warnings import filterwarnings
 from pathlib import Path
 
-
 from .config import Config
 from .simulation import Simulation
 
-if __name__ == "__main__":
+
+def main() -> int:
     arg_parser = ArgumentParser(
         prog=__package__,
         description="Find drone routes for the given map file. "
@@ -34,14 +34,19 @@ if __name__ == "__main__":
 
         moves.print_moves()
 
-        if args.no_video:
-            exit(0)
+        if not args.no_video:
+            filterwarnings("ignore", message="Couldn't find ffmpeg or avconv")
 
-        filterwarnings("ignore", message="Couldn't find ffmpeg or avconv")
+            from .animation import Animation
 
-        from .animation import Animation
-
-        Animation.render_video(map, moves, Path(map_path).stem + ".mp4")
+            Animation.render_video(map, moves, Path(map_path).stem + ".mp4")
 
     except Exception as e:
-        print(e)
+        print(e, file=sys.stderr)
+        return 1
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
