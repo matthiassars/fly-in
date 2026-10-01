@@ -84,7 +84,7 @@ The hub's capacities are represented by the square sizes: smallest for a capacit
 
 The connections' capacities are represented by the line thickness: thin for a capacity of 1, thick for bigger capacities.
 
-The hub's zone types are represented by the edge colors of the squares: blue for priority, orange for restricted, grey for blocked.
+The hub's zone types are represented by the edge colors of the squares: blue for priority, red/orange for restricted, grey for blocked.
 
 ## Resources
 
