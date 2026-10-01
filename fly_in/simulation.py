@@ -11,7 +11,7 @@ class State(Dict[int, Location]):
 
     def nb_drones(self, loc: Location) -> int:
         """Return the number of drones on a hub or connection."""
-        return sum(self[drone_id] == loc for drone_id in self)
+        return sum(v == loc for v in self.values())
 
 
 class Moves(List[State]):

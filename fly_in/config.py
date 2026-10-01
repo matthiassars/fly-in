@@ -1,4 +1,4 @@
-from io import TextIOWrapper
+from typing import TextIO
 
 from .map import Zone, Hub, Map
 from .color import Colors
@@ -7,13 +7,13 @@ from .color import Colors
 class Config:
     """Class for parsing a map file to a Map class."""
 
-    def __init__(self, file: TextIOWrapper) -> None:
+    def __init__(self, file: TextIO) -> None:
         self.map = Map()
 
         self.parse_file(file)
 
         for field in ["nb_drones", "start_hub", "end_hub"]:
-            if not hasattr(self.map, field):
+            if getattr(self.map, field) is None:
                 raise ValueError(f"Missing required field {field!r}")
 
     @staticmethod
@@ -30,7 +30,7 @@ class Config:
         metadata: dict[str, str] = {}
         for pair in pairs:
             if "=" not in pair:
-                raise Exception(f'invalid syntax: {pair!r}, missing "="')
+                raise ValueError(f'invalid syntax: {pair!r}, missing "="')
             key, value = pair.split("=")
             metadata[key] = value
         for key in metadata.keys():
@@ -91,7 +91,7 @@ class Config:
             case _:
                 raise ValueError(f"invalid syntax: {key!r}")
 
-    def parse_file(self, file: TextIOWrapper) -> None:
+    def parse_file(self, file: TextIO) -> None:
         """Parse a map file."""
         for lineno, line in enumerate(file, start=1):
             line = line.strip()

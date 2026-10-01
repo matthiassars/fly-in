@@ -72,11 +72,9 @@ class Colors:
             case 1:
                 return self.colors[0].str(string)
             case _:
-                colored_str = ""
-                idx = self.start_idx
-                for c in string:
-                    idx %= len(self.colors)
-                    colored_str += self.colors[idx].str(c)
-                    idx += 1
+                out = "".join(
+                    self.colors[(self.start_idx + i) % len(self.colors)].str(c)
+                    for i, c in enumerate(string)
+                )
                 self.start_idx += 1
-                return colored_str
+                return out

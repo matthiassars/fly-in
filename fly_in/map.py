@@ -1,4 +1,4 @@
-from abc import ABC
+from abc import ABC, abstractmethod
 from enum import Enum
 from itertools import count
 from collections import defaultdict
@@ -11,10 +11,12 @@ from .color import Colors
 
 class Location(ABC):
     """Abstract class for a hub or connection."""
+
     def __init__(self) -> None:
         self.name: str = ""
 
     @property
+    @abstractmethod
     def color_name(self) -> str:
         return ""
 
@@ -91,7 +93,7 @@ class Connection(Location):
             return self.hubs[1]
         elif hub == self.hubs[1]:
             return self.hubs[0]
-        raise Exception
+        raise ValueError
 
     @property
     def color_name(self) -> str:
@@ -207,5 +209,5 @@ class Map:
 
     @property
     def center(self) -> numpy.ndarray:
-        """Return tshe center point of the map as Numpy array."""
+        """Return the center point of the map as Numpy array."""
         return (self.max + self.min) / 2
