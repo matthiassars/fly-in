@@ -9,7 +9,7 @@ from .map import Zone, Hub, Connection, Map
 from .simulation import Moves
 
 DRONE_R: float = 0.1
-ZONE_STROKE = {
+ZONE_STROKE: dict[Zone, list[str]] = {
     Zone.RESTRICTED: ["#bf0000", "#ff7f00"],
     Zone.PRIORITY: ["#0000bf", "#007fff"],
     Zone.BLOCKED: ["#3f3f3f", "#dfdfdf"],
