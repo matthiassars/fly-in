@@ -145,7 +145,7 @@ class Map:
                 "multiple start_hub definitions: "
                 f"{self.start_hub.name!r} and {hub.name!r}"
             )
-        self.hubs.append(hub)
+        self.add_hub(hub)
         self.start_hub = hub
         hub.max_drones = inf
 
@@ -156,7 +156,7 @@ class Map:
                 "multiple end_hub definitions: "
                 f"{self.end_hub.name!r} and {hub.name!r}"
             )
-        self.hubs.append(hub)
+        self.add_hub(hub)
         self.end_hub = hub
         hub.max_drones = inf
 
@@ -195,19 +195,19 @@ class Map:
     @property
     def min(self) -> numpy.ndarray:
         """Return the top left corner of the map as Numpy array."""
-        return numpy.min([h.pos for h in self.hubs], axis=0)
+        return numpy.asarray(numpy.min([h.pos for h in self.hubs], axis=0))
 
     @property
     def max(self) -> numpy.ndarray:
         """Return the bottom right corner of the map as Numpy array."""
-        return numpy.max([h.pos for h in self.hubs], axis=0)
+        return numpy.asarray(numpy.max([h.pos for h in self.hubs], axis=0))
 
     @property
     def size(self) -> numpy.ndarray:
         """Return the size of the map as Numpy array."""
-        return self.max - self.min + 1  # z ends up as 1, harmless
+        return numpy.asarray(self.max - self.min + 1)
 
     @property
     def center(self) -> numpy.ndarray:
         """Return the center point of the map as Numpy array."""
-        return (self.max + self.min) / 2
+        return numpy.asarray((self.max + self.min) / 2)

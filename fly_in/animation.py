@@ -49,7 +49,9 @@ class Animation(manim.Scene):
             d = (hub_size(hub) * 0.5 - DRONE_R) * (1 - 1 / hub.max_drones)
             return hub.pos + numpy.append(numpy.random.uniform(-d, d, 2), 0.0)
 
-        def arc_angle(p1: numpy.array, p2: numpy.array) -> float:
+        def arc_angle(
+            p1: manim.typing.Vector3D, p2: manim.typing.Vector3D
+        ) -> float:
             """Return an angle for an arc between two points. It depends on the
             distance in the x direction and the average y components."""
             angle: float = numpy.clip(
