@@ -9,6 +9,11 @@ from .map import Zone, Hub, Connection, Map
 from .simulation import Moves
 
 DRONE_R: float = 0.1
+ZONE_STROKE = {
+    Zone.RESTRICTED: ["#bf0000", "#ff7f00"],
+    Zone.PRIORITY: ["#0000bf", "#007fff"],
+    Zone.BLOCKED: ["#3f3f3f", "#dfdfdf"],
+}
 
 
 class Animation(manim.Scene):
@@ -59,19 +64,6 @@ class Animation(manim.Scene):
             )
             return angle
 
-        def stroke_color(hub: Hub) -> list[str]:
-            """Return colors for the edges of the squares of the hub to
-            distinguish the different zone types."""
-            match hub.zone:
-                case Zone.NORMAL:
-                    return hub.color.hex
-                case Zone.RESTRICTED:
-                    return ["#bf0000", "#ff7f00"]
-                case Zone.PRIORITY:
-                    return ["#0000bf", "#007fff"]
-                case Zone.BLOCKED:
-                    return ["#3f3f3f", "#dfdfdf"]
-
         self.camera.frame_center = self.map.center
 
         manim.Text.set_default(font_size=36, font="Monospace")
@@ -102,7 +94,7 @@ class Animation(manim.Scene):
                 manim.Square(side_length=hub_size(h), fill_opacity=1)
                 .set_sheen_direction(manim.DOWN)
                 .set_fill(h.color.hex)
-                .set_stroke(stroke_color(h))
+                .set_stroke(ZONE_STROKE.get(h.zone, h.color.hex))
                 .shift(h.pos)
             )
             label_mobj = (
