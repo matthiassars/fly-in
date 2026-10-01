@@ -111,7 +111,7 @@ class Map:
         self.adjacent: defaultdict[Hub, list[Connection]] = defaultdict(list)
         self.neighbors: defaultdict[Hub, list[Hub]] = defaultdict(list)
 
-    def set_nb_drones(self, nb_drones: int):
+    def set_nb_drones(self, nb_drones: int) -> None:
         """Set the number of drones in the map."""
         if nb_drones < 0:
             raise ValueError(
