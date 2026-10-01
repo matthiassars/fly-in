@@ -38,13 +38,6 @@ class Simulation:
         self.visited: dict[Hub, int] = {hub: 0 for hub in map.hubs}
         self.plan_moves()
 
-    def get_state(self, tick: int) -> State:
-        """Return a state on a given point in time. Append states if
-        nessecary."""
-        while tick >= len(self.states):
-            self.states.append(deepcopy(self.states[-1]))
-        return self.states[tick]
-
     def on_connection(
         self, conn: Connection, drone_id: int, tick: int
     ) -> bool:
@@ -106,7 +99,8 @@ class Simulation:
         distances[self.map.end_hub] = 0
         tick: int = 0
         for _ in range(2 * self.map.nb_drones * len(self.map.hubs)):
-            self.get_state(tick + 1)
+            while len(self.states) <= tick + 1:
+                self.states.append(deepcopy(self.states[-1]))
             for hub in [
                 hub for hub in self.map.hubs if 0 <= distances[hub] <= tick
             ]:

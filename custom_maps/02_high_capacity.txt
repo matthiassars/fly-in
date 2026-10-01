@@ -1,8 +1,8 @@
 nb_drones: 32
 
-start_hub: start 0 0 [color=#005f00]
-hub: hub0 1 0 [color=#00001f max_drones=8]
-hub: hub1 2 0 [color=#00001f max_drones=8]
+start_hub: start 0 0 [color=darkgreen]
+hub: hub0 1 0 [color=navy max_drones=8]
+hub: hub1 2 0 [color=navy max_drones=8]
 end_hub: goal 3 0 [color=rainbow]
 
 connection: start-hub0 [max_link_capacity=8]

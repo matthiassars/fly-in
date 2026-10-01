@@ -1,8 +1,0 @@
-nb_drones: 2
-
-start_hub: start 0 0 [color=#005f00]
-hub: hub 1 0 [zone=priority color=#00001f max_drones=2]
-end_hub: goal 2 0 [color=rainbow]
-
-connection: start-hub [max_link_capacity=2]
-connection: hub-goal

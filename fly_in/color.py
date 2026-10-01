@@ -1,3 +1,5 @@
+import sys
+
 from webcolors import hex_to_rgb, name_to_rgb, rgb_to_hex
 
 
@@ -6,10 +8,14 @@ class Color:
 
     def __init__(self, name: str) -> None:
         self.rgb: tuple[int, int, int]
-        if name.startswith("#"):
-            self.rgb = hex_to_rgb(name)
-        else:
-            self.rgb = name_to_rgb(name)
+        try:
+            if name.startswith("#"):
+                self.rgb = hex_to_rgb(name)
+            else:
+                self.rgb = name_to_rgb(name)
+        except Exception as e:
+            print(f"{e}\nDefaulting to white", file=sys.stderr)
+            self.rgb = (0xFF, 0xFF, 0xFF)
 
     @property
     def hex(self) -> str:

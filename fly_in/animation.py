@@ -5,7 +5,7 @@ from textwrap import fill
 import manim
 import numpy
 
-from .map import Zone, Hub, Map
+from .map import Zone, Hub, Connection, Map
 from .simulation import Moves
 
 DRONE_R: float = 0.1
@@ -26,6 +26,13 @@ class Animation(manim.Scene):
             if hub == self.map.start_hub or hub == self.map.end_hub:
                 return 1
             return 0.75 if hub.max_drones <= 1 else 0.85
+
+        def conn_width(conn: Connection) -> int:
+            if conn.capacity < 1:
+                return 0
+            if conn.capacity == 1:
+                return 2
+            return 8
 
         def wrap(text: str, width: int) -> str:
             """Insert line breaks on appropriate places to keep the text block
@@ -71,7 +78,7 @@ class Animation(manim.Scene):
         for c in self.map.connections:
             start = c.hubs[0].pos
             end = c.hubs[1].pos
-            stroke_width = 2 if c.capacity <= 1 else 8
+            stroke_width = conn_width(c)
             angle = arc_angle(c.hubs[0].pos, c.hubs[1].pos)
             if abs(angle) < 1e-6:
                 arc = manim.Line(

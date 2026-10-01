@@ -1,10 +1,10 @@
 nb_drones: 1
 
-start_hub: start 0 0 [color=#005f00]
-hub: hub 1 0 [color=#00001f]
+start_hub: start 0 0 [color=darkgreen]
+hub: hub 1 0 [color=navy]
 end_hub: goal 2 0 [color=rainbow]
-hub: island0 0 1 [color=#ffff7f]
-hub: island1 1 1 [color=#ffff7f]
+hub: island0 0 1 [color=khaki]
+hub: island1 1 1 [color=khaki]
 
 connection: start-hub
 connection: hub-goal

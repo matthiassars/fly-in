@@ -1,11 +1,11 @@
 nb_drones: 7
 
-start_hub: start 0 0 [color=#005f00]
-hub: bottleneck0 1 0 [zone=restricted color=#7f0000 max_drones=1]
-hub: bottleneck1 2 0 [color=#7f0000 max_drones=1]
-hub: fork0 3 -1 [color=#7f0000]
-hub: fork1 3 0 [color=#7f0000]
-hub: fork2 3 1 [color=#7f0000]
+start_hub: start 0 0 [color=darkgreen]
+hub: bottleneck0 1 0 [zone=restricted color=darkred max_drones=1]
+hub: bottleneck1 2 0 [color=darkred max_drones=1]
+hub: fork0 3 -1 [color=darkred]
+hub: fork1 3 0 [color=darkred]
+hub: fork2 3 1 [color=darkred]
 end_hub: goal 4 0 [color=rainbow]
 
 connection: start-bottleneck0
