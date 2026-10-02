@@ -182,21 +182,21 @@ class Map:
         )
 
     @property
-    def min(self) -> numpy.ndarray:
+    def min(self) -> numpy.typing.NDArray[numpy.float64]:
         """Return the top left corner of the map as Numpy array."""
         return numpy.asarray(numpy.min([h.pos for h in self.hubs], axis=0))
 
     @property
-    def max(self) -> numpy.ndarray:
+    def max(self) -> numpy.typing.NDArray[numpy.float64]:
         """Return the bottom right corner of the map as Numpy array."""
         return numpy.asarray(numpy.max([h.pos for h in self.hubs], axis=0))
 
     @property
-    def size(self) -> numpy.ndarray:
+    def size(self) -> numpy.typing.NDArray[numpy.float64]:
         """Return the size of the map as Numpy array."""
         return numpy.asarray(self.max - self.min + 1)
 
     @property
-    def center(self) -> numpy.ndarray:
+    def center(self) -> numpy.typing.NDArray[numpy.float64]:
         """Return the center point of the map as Numpy array."""
         return numpy.asarray((self.max + self.min) / 2)
