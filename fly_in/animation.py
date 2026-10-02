@@ -110,14 +110,14 @@ class Animation(manim.Scene):
             pos = drone_pos(self.map.start_hub)
             circle_mobj = (
                 manim.Circle(radius=DRONE_R, fill_opacity=1)
-                .set_color("#9f9f6f")
+                .set_color("#00002f")
                 .shift(pos)
             )
             label_mobj = (
                 manim.Text(f"{drone_id + 1}")
                 .scale(0.35)
+                .set_color("#ffffdf")
                 .shift(pos)
-                .set_color("#00002f")
             )
             drone_mobj.append(manim.VGroup(circle_mobj, label_mobj))
 
