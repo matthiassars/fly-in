@@ -58,9 +58,6 @@ class Hub(Location):
             return NotImplemented
         return self.id == other.id
 
-    def __lt__(self, other: "Hub") -> bool:
-        return self.id < other.id
-
     def __hash__(self) -> int:
         return hash(self.id)
 
@@ -75,18 +72,12 @@ class Connection(Location):
 
     def __init__(self, hub1: Hub, hub2: Hub, capacity: int = 1) -> None:
         self.hubs: tuple[Hub, Hub] = (
-            (hub1, hub2) if hub1 < hub2 else (hub2, hub1)
+            (hub1, hub2) if hub1.id < hub2.id else (hub2, hub1)
         )
+        if hub1 == hub2:
+            raise ValueError(f"connecting the same hub '{hub1.name}'")
         self.capacity: int = capacity
         self.name = f"{hub1.name}-{hub2.name}"
-
-    def __eq__(self, other: object) -> bool:
-        if not isinstance(other, Connection):
-            return NotImplemented
-        return self.hubs == other.hubs
-
-    def __hash__(self) -> int:
-        return hash(self.hubs)
 
     def other(self, hub: Hub) -> Hub:
         if hub == self.hubs[0]:
@@ -171,8 +162,6 @@ class Map:
             )
         hub1 = self.find_hub(hub_name1)
         hub2 = self.find_hub(hub_name2)
-        if hub1 == hub2:
-            raise ValueError(f"connecting the same hub '{hub1.name}'")
 
         conn = Connection(hub1, hub2, capacity)
         if any(old_conn.hubs == conn.hubs for old_conn in self.connections):

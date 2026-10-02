@@ -14,15 +14,20 @@ Run the program with
 ```
 uv run -m fly_in [-n] <map_file_path>
 ```
-`<map_file_path>` should be the path of a valid map file, in the sense of the subject text. See the subject text for the specific requirements, or see below for an example. 
+`<map_file_path>` should be the path of a valid map file, in the sense of the subject text. See the subject text for the specific requirements, or see below for an example.
 
 There's one thing to add to the map file specifications: the `color` key can be any css3 color: as a color name or 3- or 6- digit hexadecimal representation starting with `#`, or the word `rainbow.` If it isn't one of those, an error message is printed and the program defaults to the color white.
 
 For non-valid maps an error is thrown.
 
-The program prints a series of log messages representing the drone movements. Without the flag `-n` or `--no video`, also a MP4 video file with a visual representation is rendered and saved in the directory `./video/`. Rendering can take a little while for more complex maps or higher numbers of drones.
+The program prints a series of log messages to `stdout` representing the drone movements. Without the flag `-n` or `--no video`, also a MP4 video file with a visual representation is rendered and saved in the directory `./video/`. Rendering can take a little while for more complex maps or higher numbers of drones.
 
 With the first run, `uv` installs all the necessary packages fist.
+
+Error and info messages are printed to `sterr`, such that the number of turns can be determined easily with.
+```
+uv run -m fly_in <map_file_path> | wc -l
+```
 
 ### Makefile Rules
 
@@ -61,6 +66,10 @@ connection: priority_hub-goal [max_link_capacity=2]
 connection: restricted_hub-goal
 connection: blocked_hub-goal
 ```
+
+
+
+![](img/output.png)
 
 ![](img/simple_map.gif)
 
