@@ -90,8 +90,8 @@ class Simulation:
         )
 
     def get_distances(self) -> dict[Hub, int]:
-        """Return a dictionary of distances wrt to the end hub using Dijkstra's
-        algorithm.
+        """Return a dictionary of distances wrt to the end hub using a
+        Dijkstra-style algorithm.
 
         Initial value is -1, and the distance hubs not part of the shortest
         path may be left to -1."""
