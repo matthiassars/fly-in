@@ -9,3 +9,7 @@ dependencies = [
     "numpy>=2.2.6",
     "rich>=15.0.0",
 ]
+
+[[tool.mypy.overrides]]
+module = "manim.*"
+ignore_missing_imports = true
