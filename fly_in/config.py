@@ -10,14 +10,14 @@ class Config:
     def __init__(self, file: TextIO) -> None:
         self.map = Map()
 
-        self.parse_file(file)
+        self._parse_file(file)
 
         for field in ["nb_drones", "start_hub", "end_hub"]:
             if getattr(self.map, field) is None:
                 raise ValueError(f"Missing required field {field!r}")
 
     @staticmethod
-    def parse_metadata(
+    def _parse_metadata(
         parts: list[str], idx: int, keys: list[str]
     ) -> dict[str, str]:
         """Return a dictionary with metadata."""
@@ -39,7 +39,7 @@ class Config:
         return metadata
 
     @staticmethod
-    def parse_hub(s: str) -> Hub:
+    def _parse_hub(s: str) -> Hub:
         """Return a Hub object given by the line `s`."""
         parts = s.split(" ", 3)
         if len(parts) < 3:
@@ -49,7 +49,7 @@ class Config:
             raise ValueError(f"invalid character '-' in hub name: {name!r}")
         x = int(parts[1])
         y = int(parts[2])
-        metadata = Config.parse_metadata(
+        metadata = Config._parse_metadata(
             parts, 3, ["zone", "color", "max_drones"]
         )
         zone = Zone(metadata.get("zone", "normal"))
@@ -58,19 +58,19 @@ class Config:
         return Hub(name, x, y, zone, color, max_drones)
 
     @staticmethod
-    def parse_connection(s: str) -> tuple[str, str, int]:
+    def _parse_connection(s: str) -> tuple[str, str, int]:
         """Return data for the Map class to create a connection, given by the
         line `s`."""
         parts = s.split(" ", 1)
         conn = parts[0]
-        metadata = Config.parse_metadata(parts, 1, ["max_link_capacity"])
+        metadata = Config._parse_metadata(parts, 1, ["max_link_capacity"])
         if conn.count("-") != 1:
             raise ValueError(f"invalid syntax for connection: {conn!r}")
         hub_name1, hub_name2 = conn.split("-", 1)
         capacity = int(metadata.get("max_link_capacity", "1"))
         return hub_name1, hub_name2, capacity
 
-    def parse_line(self, line: str) -> None:
+    def _parse_line(self, line: str) -> None:
         """Parse a line from a map file."""
         if ":" not in line:
             raise ValueError(f"invalid syntax, missing value {line!r}")
@@ -79,25 +79,25 @@ class Config:
             case "nb_drones":
                 self.map.set_nb_drones(int(value))
             case "start_hub":
-                hub = Config.parse_hub(value)
+                hub = Config._parse_hub(value)
                 self.map.add_start_hub(hub)
             case "end_hub":
-                hub = Config.parse_hub(value)
+                hub = Config._parse_hub(value)
                 self.map.add_end_hub(hub)
             case "hub":
-                self.map.add_hub(Config.parse_hub(value))
+                self.map.add_hub(Config._parse_hub(value))
             case "connection":
-                self.map.add_connection(*Config.parse_connection(value))
+                self.map.add_connection(*Config._parse_connection(value))
             case _:
                 raise ValueError(f"invalid syntax: {key!r}")
 
-    def parse_file(self, file: TextIO) -> None:
+    def _parse_file(self, file: TextIO) -> None:
         """Parse a map file."""
         for lineno, line in enumerate(file, start=1):
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
             try:
-                self.parse_line(line)
+                self._parse_line(line)
             except Exception as e:
                 raise ValueError(f"Error parsing line {lineno}: {e}")

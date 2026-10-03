@@ -36,7 +36,7 @@ class Simulation:
         self.map = map
         self.states = States([State()])
         self.visited: dict[Hub, int] = {hub: 0 for hub in map.hubs}
-        self.plan_moves()
+        self._plan_moves()
 
     def on_connection(
         self, conn: Connection, drone_id: int, tick: int
@@ -89,7 +89,7 @@ class Simulation:
             and self.nb_drones(neighbor, tick + 1) < neighbor.max_drones
         )
 
-    def get_distances(self) -> dict[Hub, int]:
+    def _get_distances(self) -> dict[Hub, int]:
         """Return a dictionary of distances wrt to the end hub using a
         Dijkstra-style algorithm.
 
@@ -116,9 +116,9 @@ class Simulation:
             tick += 1
         raise Exception("No solution found")
 
-    def add_drone(self, drone_id: int) -> None:
+    def _add_drone(self, drone_id: int) -> None:
         """Add a drone to the system."""
-        distances: dict[Hub, int] = self.get_distances()
+        distances: dict[Hub, int] = self._get_distances()
 
         loc: Location = self.map.start_hub
         for tick in reversed(range(len(self.states))):
@@ -155,8 +155,8 @@ class Simulation:
             else:
                 raise Exception
 
-    def plan_moves(self) -> None:
+    def _plan_moves(self) -> None:
         """Plan the moves, starting from the last drone."""
         for drone_id in reversed(range(self.map.nb_drones)):
-            self.add_drone(drone_id)
+            self._add_drone(drone_id)
         self.states.reverse()

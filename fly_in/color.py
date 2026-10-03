@@ -8,7 +8,7 @@ from manim.utils.color import SVGNAMES, XKCD
 class Color(List[ManimColor]):
     """Class for (potentially multiple) colors"""
 
-    start_idx: int = -1
+    _start_idx: int = -1
 
     def __init__(self, name: str):
         colors: list[ManimColor]
@@ -60,8 +60,8 @@ class Color(List[ManimColor]):
             case 1:
                 return color_str(string, self[0])
             case _:
-                self.start_idx += 1
+                self._start_idx += 1
                 return "".join(
-                    color_str(c, self[(self.start_idx + i) % len(self)])
+                    color_str(c, self[(self._start_idx + i) % len(self)])
                     for i, c in enumerate(string)
                 )
