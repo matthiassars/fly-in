@@ -1,7 +1,7 @@
 from typing import TextIO
 
 from .map import Zone, Hub, Map
-from .color import Colors
+from .color import Color
 
 
 class Config:
@@ -53,7 +53,7 @@ class Config:
             parts, 3, ["zone", "color", "max_drones"]
         )
         zone = Zone(metadata.get("zone", "normal"))
-        color = Colors(metadata.get("color", "#ffffff"))
+        color = Color(metadata.get("color", "#ffffff"))
         max_drones = int(metadata.get("max_drones", "1"))
         return Hub(name, x, y, zone, color, max_drones)
 

@@ -3,16 +3,22 @@ from re import sub
 from textwrap import fill
 
 import manim
+from manim import ManimColor, Mobject
 import numpy
 
 from .map import Zone, Hub, Connection, Map
 from .simulation import Moves
 
 DRONE_R: float = 0.1
-ZONE_STROKE: dict[Zone, list[str]] = {
-    Zone.RESTRICTED: ["#bf0000", "#ff7f00"],
-    Zone.PRIORITY: ["#0000bf", "#007fff"],
-    Zone.BLOCKED: ["#3f3f3f", "#dfdfdf"],
+DARK_COLOR = ManimColor("#00002f")
+LIGHT_COLOR = ManimColor("#ffffdf")
+ZONE_STROKE: dict[Zone, list[ManimColor]] = {
+    Zone.RESTRICTED: [
+        ManimColor("#bf0000"),
+        ManimColor("#ff7f00"),
+    ],
+    Zone.PRIORITY: [ManimColor("#0000bf"), ManimColor("#007fff")],
+    Zone.BLOCKED: [ManimColor("#3f3f3f"), ManimColor("#dfdfdf")],
 }
 
 
@@ -68,7 +74,7 @@ class Animation(manim.Scene):
 
         manim.Text.set_default(font_size=36, font="Monospace")
 
-        conn_mobj: list[manim.Mobject] = []
+        conn_mobj: list[Mobject] = []
         for c in self.map.connections:
             start = c.hubs[0].pos
             end = c.hubs[1].pos
@@ -85,38 +91,40 @@ class Animation(manim.Scene):
                     stroke_width=stroke_width,
                     angle=angle,
                 )
-            arc.set_color("#ffffdf")
+            arc.set_color(LIGHT_COLOR)
             conn_mobj.append(arc)
 
-        hub_mobj: list[manim.Mobject] = []
+        hub_mobj: list[Mobject] = []
         for h in self.map.hubs:
             square_mobj = (
                 manim.Square(side_length=hub_size(h), fill_opacity=1)
                 .set_sheen_direction(manim.DOWN)
-                .set_fill(h.color.hex)
-                .set_stroke(ZONE_STROKE.get(h.zone, h.color.hex))
+                .set_fill(h.color)
+                .set_stroke(ZONE_STROKE.get(h.zone, h.color))
                 .shift(h.pos)
             )
             label_mobj = (
                 manim.Text(wrap(h.name, 12), weight=manim.BOLD)
                 .scale(0.2)
                 .shift(h.pos)
-                .set_color("#ffffdf" if h.color.is_dark else "#00002f")
+                .set_color(
+                    h.color.contrasting(LIGHT_COLOR, DARK_COLOR)
+                )  # if h.color.is_dark else "#00002f")
             )
             hub_mobj.append(manim.VGroup(square_mobj, label_mobj))
 
-        drone_mobj: list[manim.Mobject] = []
+        drone_mobj: list[Mobject] = []
         for drone_id in range(self.map.nb_drones):
             pos = drone_pos(self.map.start_hub)
             circle_mobj = (
                 manim.Circle(radius=DRONE_R, fill_opacity=1)
-                .set_color("#00002f")
+                .set_color(DARK_COLOR)
                 .shift(pos)
             )
             label_mobj = (
                 manim.Text(f"{drone_id + 1}")
                 .scale(0.35)
-                .set_color("#ffffdf")
+                .set_color(LIGHT_COLOR)
                 .shift(pos)
             )
             drone_mobj.append(manim.VGroup(circle_mobj, label_mobj))

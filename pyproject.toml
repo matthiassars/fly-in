@@ -8,5 +8,4 @@ dependencies = [
     "manim>=0.19.1",
     "numpy>=2.2.6",
     "rich>=15.0.0",
-    "webcolors>=25.10.0",
 ]

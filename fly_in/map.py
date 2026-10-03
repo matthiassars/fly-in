@@ -6,7 +6,7 @@ from math import inf
 
 import numpy
 
-from .color import Colors
+from .color import Color
 
 
 class Location(ABC):
@@ -39,7 +39,7 @@ class Hub(Location):
         x: int,
         y: int,
         zone: Zone,
-        color: Colors,
+        color: Color,
         max_drones: int | float,
     ) -> None:
         if max_drones < 0:

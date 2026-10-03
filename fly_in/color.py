@@ -1,80 +1,67 @@
 import sys
+from typing import List
 
-from webcolors import hex_to_rgb, name_to_rgb, rgb_to_hex
+from manim import ManimColor
+from manim.utils.color import SVGNAMES, XKCD
 
 
-class Color:
-    """Class for a single color."""
+class Color(List[ManimColor]):
+    """Class for (potentially multiple) colors"""
 
-    def __init__(self, name: str) -> None:
-        self.rgb: tuple[int, int, int]
+    start_idx: int = -1
+
+    def __init__(self, name: str):
+        colors: list[ManimColor]
         try:
-            if name.startswith("#"):
-                self.rgb = hex_to_rgb(name)
+            if name == "rainbow":
+                colors = [
+                    ManimColor("#ff0000"),
+                    ManimColor("#ff7f00"),
+                    ManimColor("#ffff00"),
+                    ManimColor("#00df00"),
+                    ManimColor("#0000ff"),
+                    ManimColor("#7f00ff"),
+                ]
+            elif name.startswith("#"):
+                colors = [ManimColor(name)]
             else:
-                self.rgb = name_to_rgb(name)
-        except Exception as e:
-            print(f"{e}\nDefaulting to white", file=sys.stderr)
-            self.rgb = (0xFF, 0xFF, 0xFF)
+                colors = [
+                    ManimColor(
+                        next(
+                            getattr(module, name.upper())
+                            for module in (SVGNAMES, XKCD)
+                        )
+                    )
+                ]
+        except Exception:
+            print(
+                f"Invalid color {name!r}. Defaulting to white",
+                file=sys.stderr,
+            )
+            colors = [ManimColor("#ffffff")]
+        super().__init__(colors)
 
-    @property
-    def hex(self) -> str:
-        """Return 3-value RGB hexadecimal color representation."""
-        hex: str = rgb_to_hex(self.rgb)
-        return hex
-
-    @property
-    def is_dark(self) -> bool:
-        """Return True if the color is dark."""
-        return sum(self.rgb) / 3 < 128
-
-    def str(self, string: str) -> str:
-        """Return a colored version of the string `string` using an ANSI
-        command."""
-        return "\x1b[38;2;{};{};{}m{}\x1b[0m".format(*self.rgb, string)
-
-
-class Colors:
-    """Class for a list of colors for gradients in Manim."""
-
-    start_idx: int = 0
-
-    def __init__(self, name: str) -> None:
-        self.colors: list[Color]
-        if name == "rainbow":
-            self.colors = [
-                Color("#ff0000"),
-                Color("#ff7f00"),
-                Color("#ffff00"),
-                Color("#00df00"),
-                Color("#0000ff"),
-                Color("#7f00ff"),
-            ]
-        else:
-            self.colors = [Color(name)]
-
-    @property
-    def hex(self) -> list[str]:
-        """Return 3-value RGB hexadecimal color representations."""
-        return [color.hex for color in self.colors]
-
-    @property
-    def is_dark(self) -> bool:
-        """Return True iff all the colors are dark."""
-        return all(color.is_dark for color in self.colors)
+    def contrasting(self, light: ManimColor, dark: ManimColor) -> ManimColor:
+        contr = [color.contrasting(light=light, dark=dark) for color in self]
+        return dark if contr.count(dark) >= contr.count(light) else light
 
     def str(self, string: str) -> str:
         """Return a colored version of the string `string` using an ANSI
         command."""
-        match len(self.colors):
+
+        def color_str(string: str, color: ManimColor) -> str:
+            return "\x1b[38;2;{};{};{}m{}\x1b[0m".format(
+                *color.to_int_rgb(), string
+            )
+
+        match len(self):
             case 0:
                 return string
             case 1:
-                return self.colors[0].str(string)
+                return color_str(string, self[0])
             case _:
-                out = "".join(
-                    self.colors[(self.start_idx + i) % len(self.colors)].str(c)
+                self.start_idx += 1
+                return "".join(
+                    color_str(c, self[(self.start_idx + i) % len(self)])
                     for i, c in enumerate(string)
                 )
-                self.start_idx += 1
-                return out
