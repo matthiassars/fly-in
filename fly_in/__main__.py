@@ -30,9 +30,9 @@ def main() -> int:
             config = Config(file)
 
         map = config.map
-        moves = Simulation(map).moves
+        sim = Simulation(map)
 
-        moves.print_moves()
+        sim.states.print_moves()
 
         if not args.no_video:
             filterwarnings("ignore", message="Couldn't find ffmpeg or avconv")
@@ -40,7 +40,7 @@ def main() -> int:
             from .animation import Animation
 
             Animation.render_video(
-                map, moves, Path(map_file_path).stem + ".mp4"
+                map, sim.states, Path(map_file_path).stem + ".mp4"
             )
 
     except Exception as e:

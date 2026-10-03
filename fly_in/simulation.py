@@ -14,17 +14,18 @@ class State(Dict[int, Location]):
         return sum(v == loc for v in self.values())
 
 
-class Moves(List[State]):
+class States(List[State]):
     """Class for the sequence of states or moves."""
 
     def print_moves(self) -> None:
         """Print the moves to the terminal."""
-        for moves in self:
+        for tick in range(1, len(self)):
             print(
                 " ".join(
                     [
-                        f"D{drone_id + 1}-{moves[drone_id].color_name}"
-                        for drone_id in moves
+                        f"D{drone_id + 1}-{self[tick][drone_id].color_name}"
+                        for drone_id in self[tick]
+                        if self[tick][drone_id] != self[tick - 1][drone_id]
                     ]
                 )
             )
@@ -33,8 +34,7 @@ class Moves(List[State]):
 class Simulation:
     def __init__(self, map: Map) -> None:
         self.map = map
-        self.states = Moves([State()])
-        self.moves = Moves([])
+        self.states = States([State()])
         self.visited: dict[Hub, int] = {hub: 0 for hub in map.hubs}
         self.plan_moves()
 
@@ -160,14 +160,3 @@ class Simulation:
         for drone_id in reversed(range(self.map.nb_drones)):
             self.add_drone(drone_id)
         self.states.reverse()
-        for tick in range(1, len(self.states)):
-            self.moves.append(
-                State(
-                    {
-                        drone_id: loc
-                        for drone_id, loc in self.states[tick].items()
-                        if self.states[tick - 1][drone_id]
-                        != self.states[tick][drone_id]
-                    }
-                )
-            )

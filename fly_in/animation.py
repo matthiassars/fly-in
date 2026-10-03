@@ -7,7 +7,7 @@ from manim import ManimColor, Mobject
 import numpy
 
 from .map import Zone, Hub, Connection, Map
-from .simulation import Moves
+from .simulation import States
 
 DRONE_R: float = 0.1
 DARK_COLOR = ManimColor("#00002f")
@@ -25,10 +25,10 @@ ZONE_STROKE: dict[Zone, list[ManimColor]] = {
 class Animation(manim.Scene):
     """Manim Scene class for the Fly-in animation."""
 
-    def __init__(self, map: Map, moves: Moves):
+    def __init__(self, map: Map, states: States):
         super().__init__()
         self.map = map
-        self.moves = moves
+        self.states = states
 
     def construct(self) -> None:
         def hub_size(hub: Hub) -> float:
@@ -137,9 +137,9 @@ class Animation(manim.Scene):
         for drone_id in range(self.map.nb_drones):
             animations = []
             curr_pos = drone_pos(self.map.start_hub)
-            for tick in range(len(self.moves)):
-                if drone_id in self.moves[tick]:
-                    hub = self.moves[tick][drone_id]
+            for tick in range(1, len(self.states)):
+                if drone_id in self.states[tick]:
+                    hub = self.states[tick][drone_id]
                     if isinstance(hub, Hub):
                         pos = drone_pos(hub)
                         angle = arc_angle(curr_pos, pos)
@@ -163,7 +163,7 @@ class Animation(manim.Scene):
 
     @classmethod
     def render_video(
-        cls, map: Map, moves: Moves, output_filename: str
+        cls, map: Map, states: States, output_filename: str
     ) -> None:
         from rich.console import Console
         from rich.logging import RichHandler
@@ -188,7 +188,7 @@ class Animation(manim.Scene):
                 "custom_folders": True,
             }
         ):
-            cls(map, moves).render()
+            cls(map, states).render()
             print(
                 f"Video file ready at 'video/{output_filename}'.", file=stderr
             )
