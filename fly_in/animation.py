@@ -138,7 +138,10 @@ class Animation(manim.Scene):
             animations = []
             curr_pos = drone_pos(self.map.start_hub)
             for tick in range(1, len(self.states)):
-                if drone_id in self.states[tick]:
+                if (
+                    self.states[tick][drone_id]
+                    != self.states[tick - 1][drone_id]
+                ):
                     hub = self.states[tick][drone_id]
                     if isinstance(hub, Hub):
                         pos = drone_pos(hub)

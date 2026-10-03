@@ -98,7 +98,7 @@ class Simulation:
         distances: dict[Hub, int] = {hub: -1 for hub in self.map.hubs}
         distances[self.map.end_hub] = 0
         tick: int = 0
-        for _ in range(2 * self.map.nb_drones * len(self.map.hubs)):
+        for _ in range(2 * len(self.map.hubs) + self.map.nb_drones):
             while len(self.states) <= tick + 1:
                 self.states.append(deepcopy(self.states[-1]))
             for hub in [

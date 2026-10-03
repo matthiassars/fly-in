@@ -91,6 +91,12 @@ Knowing the path of the last drone, we add it to our states. Then we add the pen
 
 When there is a tie between equivalent shortest paths, we choose the hub with zone type "priority" first. When there is still a tie, we choose the least visited hub first.
 
+The reason the algorithm plans from the end, can be made clear with the map `custom_map_01_fork.txt`. (Run
+```
+uv run -m fly_in custom_map/01_fork.txt
+```
+and open the video )
+
 ## Visual Representation
 
 The solution is visualized using the package "Manim" (the Community Edition), which was created by Grant "3blue1brown" Anderson. I chose for a procedure that creates MP4 video files, because I couldn't find a way to make readable, fast enough and good-looking OpenGL renderings. Grant Anderson's OpenGL version needs FFmpeg, which is not installed at 42 Berlin. The resulting videos are smooth and readable, although it can take a little while to render, especially for more complex maps or higher numbers of drones.
