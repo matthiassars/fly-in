@@ -42,9 +42,10 @@ class Hub(Location):
         color: Color,
         max_drones: int | float,
     ) -> None:
-        if max_drones < 0:
+        if max_drones <= 0:
             raise ValueError(
-                f"negative max_drones for hub {name!r}: {max_drones}"
+                f"max_drones must be a positive integer, "
+                f"got {max_drones} for hub {name!r}:"
             )
         self.id = next(Hub.id_counter)
         self.name = name
@@ -74,10 +75,15 @@ class Connection(Location):
         self.hubs: tuple[Hub, Hub] = (
             (hub1, hub2) if hub1.id < hub2.id else (hub2, hub1)
         )
-        if hub1 == hub2:
-            raise ValueError(f"connecting the same hub '{hub1.name}'")
         self.capacity: int = capacity
         self.name = f"{hub1.name}-{hub2.name}"
+        if hub1 == hub2:
+            raise ValueError(f"connecting the same hub {self.name!r}")
+        if capacity <= 0:
+            raise ValueError(
+                f"max_link_capacity must be a positive integer, "
+                f"got {capacity} for connection {self.name!r}:"
+            )
 
     def other(self, hub: Hub) -> Hub:
         if hub == self.hubs[0]:
@@ -104,7 +110,7 @@ class Map:
 
     def set_nb_drones(self, nb_drones: int) -> None:
         """Set the number of drones in the map."""
-        if nb_drones < 0:
+        if nb_drones <= 0:
             raise ValueError(
                 f"nb_drones must be a positive integer, got '{nb_drones}'"
             )
@@ -155,11 +161,6 @@ class Map:
         self, hub_name1: str, hub_name2: str, capacity: int
     ) -> None:
         """Add a connection to the map."""
-        if capacity < 0:
-            raise ValueError(
-                f"negative capacity for connection '{hub_name1}-{hub_name2}':"
-                f"{capacity}"
-            )
         hub1 = self.find_hub(hub_name1)
         hub2 = self.find_hub(hub_name2)
 

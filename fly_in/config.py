@@ -64,7 +64,7 @@ class Config:
         parts = s.split(" ", 1)
         conn = parts[0]
         metadata = Config.parse_metadata(parts, 1, ["max_link_capacity"])
-        if "-" not in conn:
+        if conn.count("-") != 1:
             raise ValueError(f"invalid syntax for connection: {conn!r}")
         hub_name1, hub_name2 = conn.split("-", 1)
         capacity = int(metadata.get("max_link_capacity", "1"))
