@@ -16,11 +16,11 @@ uv run -m fly_in [-n] <map_file_path>
 ```
 `<map_file_path>` should be the path of a valid map file as defined in the subject text. See the subject text for the specific requirements, or see below for an example.
 
-One addition to the map file specifications: the color key accepts can be anu of the following:
-* a 6-digit hexadecimal value starting with `#` (e.g. `#00002f`),
-* a color name as defined in the [SVG 1.1 specification](#ref_svg) (e.g. `red`),
-* a color name from de [XKCD color survery](#ref_xkcd) (e.g. `babypuke`),
-* or the word `rainbow`.
+One addition to the map file specifications: the color key accepts can be any of the following:
+* A 6-digit hexadecimal value starting with `#` (e.g. `#00002f`).
+* A color name as defined in the [SVG 1.1 specification](#ref_svg) (e.g. `red`). This is equal with the CSS3 color names.
+* A color name from de [XKCD color survery](#ref_xkcd), a  (e.g. `babypuke`). Randall Munroe, the creator of XKCD, ran an internet survey in 2010 which got 222,500 participants and resulted in a list of 922 color names.
+* The word `rainbow`.
 
 See the [Appendix](#appendix-colors) for a full list. If it isn't one of those, an error message is printed and the program defaults to the color white.
 
