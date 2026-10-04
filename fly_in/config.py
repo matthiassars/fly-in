@@ -41,7 +41,7 @@ class Config:
     @staticmethod
     def _parse_hub(s: str) -> Hub:
         """Return a Hub object given by the line `s`."""
-        parts = s.split(" ", 3)
+        parts = s.split(maxsplit=3)
         if len(parts) < 3:
             raise ValueError(f"invalid syntax: {s!r}")
         name = parts[0]
@@ -61,7 +61,7 @@ class Config:
     def _parse_connection(s: str) -> tuple[str, str, int]:
         """Return data for the Map class to create a connection, given by the
         line `s`."""
-        parts = s.split(" ", 1)
+        parts = s.split(maxsplit=1)
         conn = parts[0]
         metadata = Config._parse_metadata(parts, 1, ["max_link_capacity"])
         if conn.count("-") != 1:

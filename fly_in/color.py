@@ -11,7 +11,7 @@ class Color(List[ManimColor]):
     _start_idx: int = -1
 
     def __init__(self, name: str):
-        colors: list[ManimColor]
+        colors: list[ManimColor] = []
         try:
             if name == "rainbow":
                 colors = [
@@ -25,17 +25,16 @@ class Color(List[ManimColor]):
             elif name.startswith("#"):
                 colors = [ManimColor(name)]
             else:
-                colors = [
-                    ManimColor(
-                        next(
-                            getattr(module, name.upper())
-                            for module in (SVGNAMES, XKCD)
-                        )
-                    )
-                ]
+                name_upper = name.upper()
+                for module in (SVGNAMES, XKCD):
+                    if hasattr(module, name_upper):
+                        colors = [ManimColor(getattr(module, name_upper))]
+                        break
+                else:
+                    raise ValueError
         except Exception:
             print(
-                f"Invalid color {name!r}. Defaulting to white",
+                f"Invalid color {name!r}. Defaulting to white.",
                 file=sys.stderr,
             )
             colors = [ManimColor("#ffffff")]

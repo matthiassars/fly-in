@@ -1,15 +1,17 @@
-nb_drones: 7
+nb_drones: 4
 
 start_hub: start 0 0 [color=darkgreen]
-hub: top 2 1 [color=navy]
-hub: bottom0 1 -1 [color=navy]
-hub: bottom1 2 -1 [color=navy]
-hub: bottom2 3 -1 [color=navy]
-end_hub: goal 4 0 [color=rainbow]
+hub: junction 1 0 [color=navy]
+hub: short_way 3 1 [color=navy]
+hub: long_way0 2 -1 [color=navy]
+hub: long_way1 3 -1 [color=navy]
+hub: long_way2 4 -1 [color=navy]
+end_hub: goal 5 0 [color=rainbow]
 
-connection: start-top
-connection: top-goal
-connection: start-bottom0
-connection: bottom0-bottom1
-connection: bottom1-bottom2
-connection: bottom2-goal
+connection: start-junction
+connection: junction-short_way
+connection: short_way-goal
+connection: junction-long_way0
+connection: long_way0-long_way1
+connection: long_way1-long_way2
+connection: long_way2-goal

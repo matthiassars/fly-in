@@ -31,7 +31,7 @@ class Zone(Enum):
 class Hub(Location):
     """Class for hubs in a map."""
 
-    id_counter = count()
+    _id_counter = count()
 
     def __init__(
         self,
@@ -47,7 +47,7 @@ class Hub(Location):
                 f"max_drones must be a positive integer, "
                 f"got {max_drones} for hub {name!r}:"
             )
-        self.id = next(Hub.id_counter)
+        self.id = next(Hub._id_counter)
         self.name = name
         self.pos = numpy.array([x, y, 0.0])
         self.zone = zone

@@ -1,0 +1,32 @@
+nb_drones: 4
+
+start_hub: start      0 -1 [color=green]
+hub:       priority0 -4  0 [color=navy zone=priority]
+hub:       normal0   -3  0 [color=navy]
+hub:       priority1 -2  0 [color=navy zone=priority]
+hub:       priority2 -1  0 [color=navy zone=priority]
+hub:       normal1    0  0 [color=navy]
+hub:       normal2    1  0 [color=navy]
+hub:       priority3  2  0 [color=navy zone=priority]
+hub:       normal3    3  0 [color=navy]
+hub:       normal4    4  0 [color=navy]
+end_hub:   goal       0  1 [color=rainbow]
+
+connection: start-priority0
+connection: start-priority1
+connection: start-priority2
+connection: start-priority3
+connection: start-normal0
+connection: start-normal1
+connection: start-normal2
+connection: start-normal3
+connection: start-normal4
+connection: priority0-goal
+connection: priority1-goal
+connection: priority2-goal
+connection: priority3-goal
+connection: normal0-goal
+connection: normal1-goal
+connection: normal2-goal
+connection: normal3-goal
+connection: normal4-goal
