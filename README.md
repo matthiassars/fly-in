@@ -6,7 +6,7 @@
 
 ## Description
 
-A Python program that finds drone routes for a given map. It minimizes the number of turns, while respecting capacity constraints.
+A Python program that finds drone routes for a given map. It minimizes the number of turns while respecting capacity constraints.
 
 ## Instructions
 
@@ -14,9 +14,9 @@ Run the program with
 ```
 uv run -m fly_in [-n] <map_file_path>
 ```
-`<map_file_path>` should be the path of a valid map file as defined in the subject text. See the subject text for the specific requirements, or see below for an example.
+`<map_file_path>` should be the path to a valid map file, as defined in the subject text. See that text for the specific requirements, or the example below.
 
-For non-valid maps an error is thrown.
+For invalid maps, an error is thrown.
 
 The program prints a series of log messages to `stdout` representing the drone movements. Without the `-n` / `--no-video` flag, an MP4 video file with a visual representation is also rendered and saved in `./video/`. Rendering can take a little while for more complex maps or higher numbers of drones.
 
@@ -37,7 +37,7 @@ make run MAP=<map_file_path>
 
 `make install` installs the necessary packages without running the program.
 
-`make debug` runs the program through the debugger `pdb`.
+`make debug` runs the program in the `pdb` debugger..
 
 `make clean` removes all Python and Manim artifacts, but leaves the created video files in `video/`. `make clean-all` also removes those.
 
@@ -45,13 +45,13 @@ make run MAP=<map_file_path>
 
 ### Map Colors
 
-One addition to the map file specifications: the color key accepts can be any of the following:
+One addition to the map file specification: the `color` key accepts any of the following:
 * A 6-digit hexadecimal value starting with `#` (e.g. `#00002f`).
-* A color name as defined in the [SVG 1.1 specification](#ref_svg) (e.g. `red`). This is equal with the CSS3 color names.
-* A color name from de [XKCD color survery](#ref_xkcd), a  (e.g. `babypuke`). Randall Munroe, the creator of XKCD, ran an internet survey in 2010 which got 222,500 participants and resulted in a list of 922 color names.
+* A color name as defined in the [SVG 1.1 specification](#ref_svg) (e.g. `red`). This is equivalent to the CSS3 color names.
+* A color name from the [XKCD color survey](#ref_xkcd) (e.g. `babypuke`). Randall Munroe, the creator of XKCD, ran an internet survey in 2010 that had 222,500 participants and produced a list of 922 color names.
 * The word `rainbow`.
 
-See the [Appendix](#appendix-colors) for a full list. If it isn't one of those, an error message is printed and the program defaults to the color white.
+See the [Appendix](#appendix-colors) for a full list. If it isn't one of those, an error message is printed and the program defaults to white.
 
 ### Example
 
@@ -89,25 +89,25 @@ and the video:
 
 ## Algorithm
 
-In short, the algorithm is prioritized planning for multi-agent pathfinding. Drones are routed one at a time. The routes are determined by a BFS/Dijkstra-style algorithm. It plans backward in time, from the last drone to the first and from the destination to the start.
+In short, the algorithm is prioritized planning for multi-agent pathfinding. Drones are routed one at a time. The routes are determined by a BFS/Dijkstra-style algorithm. It plans backward: drones are handled from last to first, and each path is searched from the destination to the start.
 
-We start with the last drone and look at the end hub. We determine the distance to the end hub's neighbors, which is 1 or 2, depending on whether the neighbor is a restricted hub or not. For these neighbors, we look at their own neighbors that haven't been visited yet, and so on. We do this until the start hub is reached, and from this we know the shortest path between the start hub and end hub.
+We start with the last drone and look at the end hub. We determine the distance to the end hub's neighbors, which is 1 or 2, depending on whether the neighbor is a restricted hub. We then look at the unvisited neighbors of those hubs, and so on, until the start hub is reached. This gives us the shortest path between the start and end hubs.
 
 We record the system's states in a `list` of `dict[int, Hub]`s: each of these dictionaries describes the state of the system: keys are drone IDs and values are hubs.
 
-Knowing the path of the last drone, we add it to our states. Then we add the penultimate drone. To find the path, we take the capacity constraints for the hubs and connections into account. This we repeat until the first drone.
+Knowing the path of the last drone, we add it to our states. Then we add the penultimate drone. To find its path, we take the capacity constraints for the hubs and connections into account. We repeat this until we reach the first drone.
 
 When there is a tie between equivalent shortest paths, we choose the hub with zone type "priority" first. When there is still a tie, we choose the least visited hub first.
 
 ## Visual Representation
 
-The solution is visualized using the package "Manim" (the Community Edition), which was created by Grant "3blue1brown" Anderson. I chose for a procedure that creates MP4 video files, because I couldn't find a way to make readable, fast enough and good-looking OpenGL renderings. Grant Anderson's OpenGL version needs FFmpeg, which is not installed at 42 Berlin. The resulting videos are smooth and readable, although it can take a little while to render, especially for more complex maps or higher numbers of drones.
+The solution is visualized using the package "Manim" (the Community Edition), which was created by Grant "3blue1brown" Anderson. I chose a procedure that creates MP4 video files, because I couldn't find a way to make readable, fast and good-looking OpenGL renderings. Grant Anderson's OpenGL version needs FFmpeg, which is not installed at 42 Berlin. The resulting videos are smooth and readable, although rendering can take a while, especially for more complex maps or higher numbers of drones.
 
-The hub's capacities are represented by the square sizes: smallest for a capacity of 1, biggest for the start and end hubs (which have infinite capacity) and a medium size otherwise. To avoid drones overlapping completely in hubs with capacity > 1, some randomness is added to their positions.
+The hubs' capacities are represented by the square sizes: smallest for a capacity of 1, biggest for the start and end hubs (which have infinite capacity) and a medium size otherwise. To avoid drones overlapping completely in hubs with capacity > 1, some randomness is added to their positions.
 
 The connections' capacities are represented by the line thickness: thin for a capacity of 1, thick for bigger capacities.
 
-The hub's zone types are represented by the edge colors of the squares: blue for priority, red/orange for restricted, grey for blocked.
+The hubs' zone types are represented by the edge colors of the squares: blue for priority, red/orange for restricted, grey for blocked.
 
 ## Resources
 
@@ -118,7 +118,7 @@ The hub's zone types are represented by the edge colors of the squares: blue for
 * <a id="ref_svg"></a><https://www.w3.org/TR/SVG11/types.html#ColorKeywords>
 * <a id="ref_xkcd"></a><https://blog.xkcd.com/2010/05/03/color-survey-results/>
 
-LLMs, mainly Claude, were were used to brainstorm ideas and to help with Python and Manim syntax, setting up `uv`, and debugging.
+LLMs, mainly Claude, were used to brainstorm ideas and to help with Python and Manim syntax, setting up `uv`, and debugging.
 
 ## Appendix: Colors
 
