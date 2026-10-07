@@ -51,6 +51,8 @@ The program accepts the following values for the `color` key in a map file:
 * A color name from the [XKCD color survey](#ref_xkcd) (e.g. `peasoup` or `babypukegreen`). Randall Munroe, the creator of XKCD, ran an internet survey in 2010 with 222,500 participants, which produced a list of 922 color names.
 * The word `rainbow`.
 
+The color names should be written without spaces, `_`, `-`, or any other special characters.
+
 See the [Appendix](#appendix-colors) for a full list. If it isn't one of those, an error message is printed and the program defaults to white.
 
 ### Example
