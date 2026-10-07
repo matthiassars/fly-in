@@ -18,11 +18,11 @@ clean-all: clean
 	rm -rf video
 
 lint:
-	-flake8 $(PKG)
-	mypy $(PKG) --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	-uv run flake8 $(PKG)
+	uv run mypy $(PKG) --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 lint-strict:
-	-flake8 $(PKG)
-	mypy $(PKG) --strict
+	-uv run flake8 $(PKG)
+	uv run mypy $(PKG) --strict
 
 .PHONY: install run debug clean lint lint-strict

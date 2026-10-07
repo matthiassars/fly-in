@@ -25,10 +25,10 @@ class Color(List[ManimColor]):
             elif name.startswith("#"):
                 colors = [ManimColor(name)]
             else:
-                name_upper = name.upper()
+                name_clean = name.upper().replace("_", "").replace(" ", "")
                 for module in (SVGNAMES, XKCD):
-                    if hasattr(module, name_upper):
-                        colors = [ManimColor(getattr(module, name_upper))]
+                    if hasattr(module, name_clean):
+                        colors = [ManimColor(getattr(module, name_clean))]
                         break
                 else:
                     raise ValueError
