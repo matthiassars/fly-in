@@ -13,7 +13,7 @@ class Config:
         self._parse_file(file)
 
         for field in ["nb_drones", "start_hub", "end_hub"]:
-            if getattr(self.map, field) is None:
+            if not hasattr(self.map, field):
                 raise ValueError(f"Missing required field {field!r}")
 
     @staticmethod
